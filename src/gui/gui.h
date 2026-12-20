@@ -667,6 +667,24 @@ enum FurnaceGUIWindows {
   GUI_WINDOW_SPOILER
 };
 
+// PocketTerm sample editor: tool groups and Info/Rate/Loop tabs
+enum PocketTermSampleToolGroups {
+  SAMPLE_TOOL_GROUP_EDIT=0,
+  SAMPLE_TOOL_GROUP_PROCESS,
+  SAMPLE_TOOL_GROUP_EFFECTS,
+  SAMPLE_TOOL_GROUP_LOOP,
+  SAMPLE_TOOL_GROUP_PLAY,
+  SAMPLE_TOOL_GROUP_COUNT
+};
+
+enum PocketTermSampleInfoTabs {
+  SAMPLE_INFO_TAB_INFO=0,
+  SAMPLE_INFO_TAB_RATE,
+  SAMPLE_INFO_TAB_LOOP,
+  SAMPLE_INFO_TAB_CHIPS,
+  SAMPLE_INFO_TAB_COUNT
+};
+
 enum FurnaceGUIMobileScenes {
   GUI_SCENE_PATTERN,
   GUI_SCENE_ORDERS,
@@ -1893,6 +1911,9 @@ class FurnaceGUI {
   unsigned int userEvents;
   float mobileMenuPos, autoButtonSize, mobileEditAnim;
   ImVec2 popupAnchorMin, popupAnchorMax; // see rememberPopupAnchor()
+  int sampleToolGroup=SAMPLE_TOOL_GROUP_EDIT; // PocketTerm sample editor
+  int sampleInfoTab=SAMPLE_INFO_TAB_INFO;
+  bool sampleToolGroupWasSkipping=false;
   ImVec2 mobileEditButtonPos, mobileEditButtonSize;
   const int* curSysSection;
   DivInstrumentFM opllPreview;
@@ -3351,6 +3372,14 @@ class FurnaceGUI {
   void popBigTextFont();
   void rememberPopupAnchor();
   void placeNextPopupUnderAnchor();
+  int pocketTermTabRow(const char* const* names, int count, int selected);
+  void drawSampleToolGroupTabs();
+  void beginSampleToolGroup(int group);
+  void endSampleToolGroup();
+  void drawSampleInfoTabs(bool hasChipsTab);
+  int sampleInfoTableFlags();
+  void showOnlySampleInfoTab(int columnCount);
+  float sampleViewHeight(float leftoverHeight);
   float rowItemWidth(int itemCount);
   ImVec2 toolbarButtonSize();
   void toolbarSameLine(const ImVec2& buttonSize);

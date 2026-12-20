@@ -309,3 +309,108 @@ void FurnaceGUI::placeNextPopupUnderAnchor() {
   // pivot (0.5,0): the pop-up's top center sits at that point
   ImGui::SetNextWindowPos(belowButtonCenter,ImGuiCond_Always,ImVec2(0.5f,0.0f));
 }
+
+// --- sample editor ------------------------------------------------------
+//
+// In PocketTerm mode the sample editor's 28 tool buttons are split into
+// groups (Edit, Process, Effects, Loop, Play) with one row of group tabs,
+// and the Info/Rate/Loop panel shows one section at a time as tabs. Both
+// leave the waveform as much room as possible. Stock Furnace shows
+// everything at once, as before.
+
+const char* sampleToolGroupNames[SAMPLE_TOOL_GROUP_COUNT]={
+  _N("Edit"), _N("Process"), _N("Effects"), _N("Loop"), _N("Play")
+};
+
+const char* sampleInfoTabNames[SAMPLE_INFO_TAB_COUNT]={
+  _N("Info"), _N("Rate"), _N("Loop"), _N("Chips")
+};
+
+// A row of equal-width tab buttons filling the row; the selected one is
+// lit. Returns the index of the tab tapped this frame, or -1.
+int FurnaceGUI::pocketTermTabRow(const char* const* names, int count, int selected) {
+  int tapped=-1;
+  const ImVec2 buttonSize(rowItemWidth(count),0.0f);
+  // each tab row gets its own ID scope, so two rows can both have a "Loop"
+  // tab (sample info and sample tools) without their buttons clashing
+  ImGui::PushID(names);
+  for (int i=0; i<count; i++) {
+    if (i>0) ImGui::SameLine();
+    pushToggleColors(i==selected);
+    if (ImGui::Button(_(names[i]),buttonSize)) tapped=i;
+    popToggleColors();
+  }
+  ImGui::PopID();
+  return tapped;
+}
+
+void FurnaceGUI::drawSampleToolGroupTabs() {
+  if (!settings.pocketTermMode) return;
+  const int tapped=pocketTermTabRow(sampleToolGroupNames,SAMPLE_TOOL_GROUP_COUNT,sampleToolGroup);
+  if (tapped>=0) sampleToolGroup=tapped;
+}
+
+// Wrap each group of tool buttons in begin/endSampleToolGroup(). Buttons
+// of groups that aren't selected are skipped, the same way ImGui skips
+// the contents of a collapsed window.
+void FurnaceGUI::beginSampleToolGroup(int group) {
+  ImGuiWindow* window=ImGui::GetCurrentWindow();
+  sampleToolGroupWasSkipping=window->SkipItems;
+  if (settings.pocketTermMode && group!=sampleToolGroup) {
+    window->SkipItems=true;
+    // skipped buttons don't become the "last item", so hover/click checks
+    // after them (tooltips, long-press, right-click) would otherwise react
+    // to whatever was drawn before the group: make those checks fail
+    ImGui::GetCurrentContext()->LastItemData.StatusFlags=ImGuiItemStatusFlags_None;
+  }
+}
+
+void FurnaceGUI::endSampleToolGroup() {
+  ImGui::GetCurrentWindow()->SkipItems=sampleToolGroupWasSkipping;
+}
+
+// Tabs above the Info/Rate/Loop panel. Tapping the open tab again folds
+// the panel away (same as the panel's own collapse button).
+void FurnaceGUI::drawSampleInfoTabs(bool hasChipsTab) {
+  if (!settings.pocketTermMode) return;
+  const int tabCount=hasChipsTab?SAMPLE_INFO_TAB_COUNT:SAMPLE_INFO_TAB_COUNT-1;
+  if (sampleInfoTab>=tabCount) sampleInfoTab=0;
+
+  const int tapped=pocketTermTabRow(sampleInfoTabNames,tabCount,sampleInfo?sampleInfoTab:-1);
+  if (tapped<0) return;
+  if (tapped==sampleInfoTab && sampleInfo) {
+    sampleInfo=false;
+  } else {
+    sampleInfoTab=tapped;
+    sampleInfo=true;
+  }
+}
+
+// Extra table flags for the Info/Rate/Loop panel: in PocketTerm mode its
+// columns can be hidden, and that hiding isn't saved to the layout file.
+int FurnaceGUI::sampleInfoTableFlags() {
+  if (!settings.pocketTermMode) return 0;
+  return ImGuiTableFlags_Hideable|ImGuiTableFlags_NoSavedSettings;
+}
+
+// Call right after BeginTable() of the Info/Rate/Loop panel: in PocketTerm
+// mode only the selected tab's column is shown.
+void FurnaceGUI::showOnlySampleInfoTab(int columnCount) {
+  if (!settings.pocketTermMode) return;
+  for (int i=0; i<columnCount; i++) {
+    ImGui::TableSetColumnEnabled(i,i==sampleInfoTab);
+  }
+}
+
+// The waveform normally gets whatever height is left at the bottom of the
+// window. With big text and an open Info/Rate/Loop tab nothing is left on
+// a 480px screen, so in PocketTerm mode it gets at least a share of the
+// screen height; the editor window scrolls if the total doesn't fit.
+static const float sampleViewMinShareOfScreen=0.4f;
+
+float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
+  if (!settings.pocketTermMode) return leftoverHeight;
+  // the selection inputs get their own row under the waveform: leave room
+  const float selectionRow=ImGui::GetFrameHeightWithSpacing();
+  return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
+}
