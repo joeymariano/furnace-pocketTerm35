@@ -83,6 +83,9 @@ const char* sh_wipe_srcV_ES2=
   "}\n";
 
 const char* sh_wipe_srcF_ES2=
+  // GLES fragment shaders have no default float precision; without this
+  // line the shader fails to compile on strict drivers (e.g. Raspberry Pi)
+  "precision mediump float;\n"
   "uniform float uAlpha;\n"
   "void main() {\n"
   "  gl_FragColor=vec4(0.0,0.0,0.0,uAlpha);\n"
