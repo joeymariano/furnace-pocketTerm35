@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-PT_HOST="${PT_HOST:-joey@joeypocketterm35.local}"
+source "$(dirname "$0")/common.sh"  # PT_HOST, quit_furnace_on_pi
 
 if [ $# -eq 0 ]; then
   sed -n '2,11p' "$0"
@@ -27,13 +27,12 @@ for setting in "$@"; do
   esac
 done
 
+# Furnace rewrites its settings file when it quits: close it first
+quit_furnace_on_pi
+
 ssh "$PT_HOST" bash -s -- "$@" <<'EOF'
 set -euo pipefail
 CONFIG="$HOME/.config/furnace/furnace.cfg"
-
-# quit Furnace and wait, so it can't overwrite our changes on exit
-pkill -x furnace 2>/dev/null || true
-while pgrep -x furnace >/dev/null; do sleep 0.5; done
 
 for setting in "$@"; do
   key="${setting%%=*}"
