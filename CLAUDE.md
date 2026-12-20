@@ -17,16 +17,30 @@ Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tr
 - OS: **Debian 13 (trixie)** Raspberry Pi OS, kernel `6.18.x-rpt-rpi-2712` (correct Pi 5 image)
 - Display server: **Wayland / labwc**. An earlier setup found the Pi's SDL2 didn't work with Wayland directly, so Furnace runs through XWayland: launch from SSH with `SDL_VIDEODRIVER=x11 DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000`
 - Stock Furnace (distro package) and old downloaded builds were removed on 2026-12-20. The only Furnace is the dev build in `~/furnace-dev/build/furnace`
-- Furnace settings: `~/.config/furnace/furnace.cfg` (plain `key=value`; `mobileUI=true/false` toggles the touch layout)
+- Furnace settings: `~/.config/furnace/furnace.cfg` (plain `key=value`; `mobileUI=true/false` toggles the touch layout). To edit it by hand: quit Furnace first and wait for it to exit (it rewrites the file on quit), and put new keys **before** the `~DIV_CONFIG_END~` line. A key after that marker makes Furnace treat the file as corrupt and silently load a backup instead
 - `/boot/firmware/config.txt` loads both `waveshare-35dpi-4b` and `waveshare-35dpi-5b` overlays (vendor setup). Leave as is unless debugging the display
 - Disk: ~18 GB free on the SD card
-- Build tools present: cmake, g++, git, rsync, pkg-config, SDL2/fmt/freetype/zlib/ALSA dev. **ccache is not installed** (needs `sudo apt install ccache`)
+- Build tools present: cmake, g++, git, rsync, pkg-config, SDL2/fmt/freetype/zlib/ALSA dev. ccache, PulseAudio and JACK dev were installed on 2026-12-20
 
 ## The problem
 
 - Furnace runs on the PocketTerm, but the interface feels **crammed** on the small screen.
 - The worst parts are the **play/edit control buttons** and the **instrument editor**.
 - Joey writes mostly for the Sega Genesis/Mega Drive (YM2612 + SN76489), so the **FM instrument editor** matters most. Other chips' editors can wait.
+
+## Design goal: comfy, space-filling UI
+
+The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to-hit controls and readable text, and no wasted empty space next to cramped controls.
+
+- **Fill the available space.** Controls stretch to the edges of their area, not sit at their minimum size with empty space beside them.
+- **Responsive over hard-coded.** Sizes come from the screen or the area they're in (e.g. a share of `canvasH`, or the available width split evenly), not fixed pixel counts. Named constants for the shares.
+- **Nothing cut off.** Rows that don't fit wrap to a new line instead of running off the right edge.
+- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 4 per row at the same size.
+- **Text size: 20px** for both the pattern editor (`patFontSize=20`) and the mobile menu buttons. Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
+- Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
+
+## Long-term
+
 - Long-term wish: a **GENMDDJ**-style interface (one screen, split into pages, driven by buttons). That is Phase 3, not the first job.
 
 ## Ground rules
@@ -106,6 +120,8 @@ Code is edited on Joey's main computer (where Claude Code runs). The Pi builds a
   1. `rsync` the source tree to the Pi over SSH, excluding build output and `.git`
   2. Build on the Pi with CMake + `ccache`, `make -j4` (`-j2` if RAM < 4 GB or the build runs out of memory)
   3. Kill any running Furnace, then launch the new build **on the Pi's own display**, not the SSH session: `DISPLAY=:0` for X11, or `WAYLAND_DISPLAY` + `XDG_RUNTIME_DIR` for Wayland
+- Change Furnace settings on the Pi with `tools/pocketterm/set-config.sh key=value ...` (quits Furnace, edits `furnace.cfg` safely). Then `deploy.sh` to relaunch.
+- Avoid touching `src/gui/gui.h` often: it makes almost every GUI file recompile (minutes). Edits to one `.cpp` rebuild in seconds. Batch new declarations.
 - The first Pi build is slow (many emulation cores). After that, `ccache` limits rebuilds to changed files. `insTabFM.cpp` is large, so expect it to be the slowest.
 - Quick layout checks can run locally with the window sized to the PocketTerm resolution. The real device has the final say.
 
