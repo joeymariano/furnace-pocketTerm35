@@ -502,6 +502,11 @@ ImGuiChildFlags FurnaceGUI::waveGenChildFlags() {
 //
 // The events wait in touchQueue and feedTouchToImGui() hands them over,
 // one press or release per frame so a quick tap is never lost.
+//
+// On the PocketTerm a tap can reach Furnace twice: as a finger event and
+// as a mouse click (XWayland offers the touch screen both ways). Both go
+// through the queue, and a press while already pressed (or a release
+// while already released) is dropped, so one tap stays one press.
 
 void FurnaceGUI::touchMoveTo(float x, float y) {
   if (!settings.pocketTermMode) {
@@ -516,6 +521,8 @@ void FurnaceGUI::touchPress() {
     ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,true);
     return;
   }
+  if (touchQueuedDown) return; // same tap, seen as finger and as mouse
+  touchQueuedDown=true;
   touchQueue.push_back({TOUCH_EVENT_PRESS,0.0f,0.0f});
 }
 
@@ -524,9 +531,38 @@ void FurnaceGUI::touchRelease() {
     ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,false);
     return;
   }
+  if (!touchQueuedDown) return; // same tap, seen as finger and as mouse
+  touchQueuedDown=false;
   touchQueue.push_back({TOUCH_EVENT_RELEASE,0.0f,0.0f});
   // the finger has left: no item should stay hovered
   touchQueue.push_back({TOUCH_EVENT_MOVE,-FLT_MAX,-FLT_MAX});
+}
+
+// In PocketTerm mode, left-button mouse events (which is how taps often
+// arrive) go through the touch queue too, instead of straight to ImGui.
+// Returns true if it took the event; ImGui's SDL backend must then not
+// see it as well. Other buttons and the wheel go to ImGui as usual.
+bool FurnaceGUI::queueMouseAsTouch(const SDL_Event& ev) {
+  if (!settings.pocketTermMode) return false;
+  // same scaling ImGui's SDL backend applies (high DPI)
+  const float scale=ImGui::GetIO().InputScale;
+
+  switch (ev.type) {
+    case SDL_MOUSEMOTION:
+      touchMoveTo(ev.motion.x*scale,ev.motion.y*scale);
+      return true;
+    case SDL_MOUSEBUTTONDOWN:
+      if (ev.button.button!=SDL_BUTTON_LEFT) return false;
+      touchMoveTo(ev.button.x*scale,ev.button.y*scale);
+      touchPress();
+      return true;
+    case SDL_MOUSEBUTTONUP:
+      if (ev.button.button!=SDL_BUTTON_LEFT) return false;
+      touchMoveTo(ev.button.x*scale,ev.button.y*scale);
+      touchRelease();
+      return true;
+  }
+  return false;
 }
 
 // Call once per frame, after polling events and before ImGui::NewFrame().

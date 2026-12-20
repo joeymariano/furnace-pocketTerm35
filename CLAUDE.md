@@ -60,7 +60,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 **Next time, start here:**
 1. **Committed, not built yet** (build, then Joey checks on the device):
    - Hidden "dev260" watermark (`gui.cpp`, the `DIV_UNSTABLE` block).
-   - Reliable taps (`pocketterm.cpp`, "touch input"): finger events reach ImGui a step at a time (move, then press on the next frame, then the pointer leaves after the release). This fixes tabs that needed two taps: ImGui only presses an overlap-allowed item (tabs) if the pointer was over it the frame before. Tooltips are hidden in PocketTerm mode. A tap may wobble 12px (was 4px) before it counts as a scroll.
+   - Reliable taps (`pocketterm.cpp`, "touch input"): finger events reach ImGui a step at a time (move, then press on the next frame, then the pointer leaves after the release). This fixes tabs that needed two taps: ImGui only presses an overlap-allowed item (tabs) if the pointer was over it the frame before. Taps reach Furnace as mouse clicks through XWayland too (the Goodix touch screen shows up as both), so left-button mouse events use the same queue, and a press while already pressed is dropped. **Tested by Joey 2026-12-20: tabs work on the first tap.** Tooltips are hidden in PocketTerm mode. A tap may wobble 12px (was 4px) before it counts as a scroll.
    - Wave screen: 26px, header on rows (wave number + Open/Save/To sample; Steps/Lines/Generator; Width/Height), generator under the waveform, drawing no longer scrolls the window.
 2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (e.g. the faint mute/solo icons in the pattern header).
 3. Check stock Furnace with PocketTerm mode **off** (not done this round).
@@ -162,5 +162,5 @@ Code is edited on Joey's main computer (where Claude Code runs). The Pi builds a
 
 - 3.5mm jack audio was coming out of one side only at one point.
 - USB enumeration error (`error -110`) involving the RP2040 microcontroller.
-- **Power:** on 2026-12-20 `vcgencmd get_throttled` showed `0x50000` (under-voltage and throttling had occurred since boot, during builds). Joey suspects a faulty power supply (dimmer LED than her other one). Check `vcgencmd get_throttled` (0x0 = clean) if builds or playback seem slow or glitchy.
+- **Power:** on 2026-12-20 `vcgencmd get_throttled` showed `0x50000` (under-voltage and throttling had occurred since boot; the "right now" bits were clear and `vcgencmd pmic_read_adc EXT5V_V` read 5.13V). Supply is a Raspberry Pi-rated 5.1V 5A; Joey thinks the plug got jostled. The flags only clear on reboot. Check `vcgencmd get_throttled` (0x0 = clean) if builds or playback seem slow or glitchy.
 - Pi 4 and Pi 5 OS images got mixed up once. Make sure the Pi is running a Pi 5 image.

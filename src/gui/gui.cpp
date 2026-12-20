@@ -4687,7 +4687,8 @@ bool FurnaceGUI::loop() {
 
     while (SDL_PollEvent(&ev)) {
       WAKE_UP;
-      ImGui_ImplSDL2_ProcessEvent(&ev);
+      // PocketTerm: taps that arrive as mouse clicks go through the touch queue
+      if (!queueMouseAsTouch(ev)) ImGui_ImplSDL2_ProcessEvent(&ev);
       processPoint(ev);
       if (!doThreadedInput) processEvent(&ev);
       switch (ev.type) {

@@ -1932,6 +1932,7 @@ class FurnaceGUI {
   int sampleInfoTab=SAMPLE_INFO_TAB_INFO;
   bool sampleToolGroupWasSkipping=false;
   std::deque<PocketTermTouchEvent> touchQueue; // PocketTerm: finger events for ImGui
+  bool touchQueuedDown=false; // last press/release put in touchQueue was a press
   ImVec2 mobileEditButtonPos, mobileEditButtonSize;
   const int* curSysSection;
   DivInstrumentFM opllPreview;
@@ -3421,6 +3422,7 @@ class FurnaceGUI {
   void touchPress();
   void touchRelease();
   void feedTouchToImGui();
+  bool queueMouseAsTouch(const SDL_Event& ev);
   void hideTooltips();
   float inertialScrollTolerance();
   void drawWaveStyleRow();
