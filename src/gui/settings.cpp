@@ -947,7 +947,7 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
 
   ImGui::GetIO().ConfigInputTrickleEventQueue=settings.eventDelay;
   ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly=settings.moveWindowTitle;
-  ImGui::GetIO().ConfigInertialScrollToleranceSqr=pow(dpiScale*4.0f,2.0f);
+  ImGui::GetIO().ConfigInertialScrollToleranceSqr=inertialScrollTolerance();
   ImGui::GetIO().MouseDoubleClickTime=settings.doubleClickTime;
   ImGui::GetIO().ScrollTextSpacing=8.0*dpiScale;
   ImGui::GetIO().ScrollTextSpeed=60.0*dpiScale;

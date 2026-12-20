@@ -4385,7 +4385,7 @@ void FurnaceGUI::processPoint(SDL_Event& ev) {
         point->z=ev.tfinger.pressure;
 
         if (point->id==0) {
-          ImGui::GetIO().AddMousePosEvent(point->x,point->y);
+          touchMoveTo(point->x,point->y);
           pointMotion(point->x,point->y,point->x-prevX,point->y-prevY);
         }
       }
@@ -4405,8 +4405,8 @@ void FurnaceGUI::processPoint(SDL_Event& ev) {
       pressedPoints.push_back(newPoint);
 
       if (newPoint.id==0) {
-        ImGui::GetIO().AddMousePosEvent(newPoint.x,newPoint.y);
-        ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,true);
+        touchMoveTo(newPoint.x,newPoint.y);
+        touchPress();
         pointDown(newPoint.x,newPoint.y,0);
       }
       break;
@@ -4416,7 +4416,7 @@ void FurnaceGUI::processPoint(SDL_Event& ev) {
         TouchPoint& point=activePoints[i];
         if (point.id==ev.tfinger.fingerId) {
           if (point.id==0) {
-            ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,false);
+            touchRelease();
             //ImGui::GetIO().AddMousePosEvent(-FLT_MAX,-FLT_MAX);
             pointUp(point.x,point.y,0);
           }
@@ -5323,6 +5323,7 @@ bool FurnaceGUI::loop() {
       if (pendingLayoutImport==NULL) pendingLayoutImportStep=0;
     }
 
+    feedTouchToImGui(); // PocketTerm: finger events, a step per frame
     rend->newFrame();
     ImGui_ImplSDL2_NewFrame();
     ImGui::NewFrame();
@@ -8416,6 +8417,7 @@ bool FurnaceGUI::loop() {
       rend->clear(uiColors[GUI_COLOR_BACKGROUND]);
     }
     renderTimeBegin=SDL_GetPerformanceCounter();
+    hideTooltips(); // PocketTerm: no tooltips on a touch screen
     ImGui::Render();
     renderTimeEnd=SDL_GetPerformanceCounter();
     drawTimeBegin=SDL_GetPerformanceCounter();

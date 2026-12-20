@@ -422,6 +422,96 @@ float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
   return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
 }
 
+// --- touch input ----------------------------------------------------------
+//
+// Furnace hands finger events to ImGui as mouse events. Stock Furnace
+// passes them straight through, which on a touch screen causes two
+// problems that PocketTerm mode fixes:
+//
+// 1. Tabs (and other items that may overlap) only react to a press if the
+//    pointer was already over them on the previous frame. A finger jumps
+//    to the new spot and presses in the same frame, so the first tap only
+//    "hovers" and a second tap is needed. Fix: move first, press on the
+//    next frame.
+// 2. After the finger lifts, ImGui still thinks the pointer is there, so
+//    the item stays hovered and its tooltip stays up. Fix: once the
+//    release has been seen, move the pointer off screen, like a finger
+//    that has left the glass.
+//
+// The events wait in touchQueue and feedTouchToImGui() hands them over,
+// one press or release per frame so a quick tap is never lost.
+
+void FurnaceGUI::touchMoveTo(float x, float y) {
+  if (!settings.pocketTermMode) {
+    ImGui::GetIO().AddMousePosEvent(x,y);
+    return;
+  }
+  touchQueue.push_back({TOUCH_EVENT_MOVE,x,y});
+}
+
+void FurnaceGUI::touchPress() {
+  if (!settings.pocketTermMode) {
+    ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,true);
+    return;
+  }
+  touchQueue.push_back({TOUCH_EVENT_PRESS,0.0f,0.0f});
+}
+
+void FurnaceGUI::touchRelease() {
+  if (!settings.pocketTermMode) {
+    ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left,false);
+    return;
+  }
+  touchQueue.push_back({TOUCH_EVENT_RELEASE,0.0f,0.0f});
+  // the finger has left: no item should stay hovered
+  touchQueue.push_back({TOUCH_EVENT_MOVE,-FLT_MAX,-FLT_MAX});
+}
+
+// Call once per frame, after polling events and before ImGui::NewFrame().
+void FurnaceGUI::feedTouchToImGui() {
+  ImGuiIO& io=ImGui::GetIO();
+  bool movedThisFrame=false;
+  while (!touchQueue.empty()) {
+    const PocketTermTouchEvent next=touchQueue.front();
+    if (next.type==TOUCH_EVENT_MOVE) {
+      io.AddMousePosEvent(next.x,next.y);
+      movedThisFrame=true;
+      touchQueue.pop_front();
+      continue;
+    }
+    // a press or release: if the pointer moved this frame, wait a frame so
+    // ImGui sees what is under it first
+    if (movedThisFrame) break;
+    io.AddMouseButtonEvent(ImGuiMouseButton_Left,next.type==TOUCH_EVENT_PRESS);
+    touchQueue.pop_front();
+    break;
+  }
+  if (!touchQueue.empty()) WAKE_UP; // keep drawing frames until it's all handed over
+}
+
+// How far (in pixels, squared) a finger may wander during a tap before
+// ImGui treats it as a swipe that scrolls the window. A swipe cancels the
+// tap, so stock Furnace's 4px makes slightly wobbly taps on a button in a
+// scrolling screen do nothing.
+float FurnaceGUI::inertialScrollTolerance() {
+  float tolerance=4.0f*dpiScale;
+  if (settings.pocketTermMode) {
+    const float fingerWobble=12.0f; // a fingertip rolls a few pixels when tapping
+    tolerance=fingerWobble*dpiScale;
+  }
+  return tolerance*tolerance;
+}
+
+// Tooltips are for hovering a mouse. On a touch screen they pop up under
+// the finger on every tap and hide what's being tapped, so PocketTerm mode
+// hides them all. Call right before ImGui::Render().
+void FurnaceGUI::hideTooltips() {
+  if (!settings.pocketTermMode) return;
+  for (ImGuiWindow* window: GImGui->Windows) {
+    if (window->Flags & ImGuiWindowFlags_Tooltip) window->Hidden=true;
+  }
+}
+
 // --- scene windows --------------------------------------------------------
 
 // Position and size of a mobile scene window: right of the play strip

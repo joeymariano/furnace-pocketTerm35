@@ -37,6 +37,7 @@
 #include <future>
 #include <memory>
 #include <tuple>
+#include <deque>
 #include "../pch.h"
 
 #include "fileDialog.h"
@@ -1433,6 +1434,19 @@ struct OperationMask {
     effectVal(true) {}
 };
 
+// PocketTerm: a finger event waiting to be handed to ImGui (see
+// feedTouchToImGui in pocketterm.cpp)
+enum PocketTermTouchEventType {
+  TOUCH_EVENT_MOVE=0,
+  TOUCH_EVENT_PRESS,
+  TOUCH_EVENT_RELEASE
+};
+
+struct PocketTermTouchEvent {
+  PocketTermTouchEventType type;
+  float x, y; // TOUCH_EVENT_MOVE only
+};
+
 struct TouchPoint {
   // an ID of -1 represents the mouse cursor.
   int id;
@@ -1917,6 +1931,7 @@ class FurnaceGUI {
   int sampleToolGroup=SAMPLE_TOOL_GROUP_EDIT; // PocketTerm sample editor
   int sampleInfoTab=SAMPLE_INFO_TAB_INFO;
   bool sampleToolGroupWasSkipping=false;
+  std::deque<PocketTermTouchEvent> touchQueue; // PocketTerm: finger events for ImGui
   ImVec2 mobileEditButtonPos, mobileEditButtonSize;
   const int* curSysSection;
   DivInstrumentFM opllPreview;
@@ -3401,6 +3416,12 @@ class FurnaceGUI {
   int mobileEditGridCell(int buttonIndex);
   void mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& size);
   ImVec2 mobileControlsButtonSize(float stripWidth);
+  void touchMoveTo(float x, float y);
+  void touchPress();
+  void touchRelease();
+  void feedTouchToImGui();
+  void hideTooltips();
+  float inertialScrollTolerance();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();
