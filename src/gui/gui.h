@@ -3416,12 +3416,17 @@ class FurnaceGUI {
   int mobileEditGridCell(int buttonIndex);
   void mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& size);
   ImVec2 mobileControlsButtonSize(float stripWidth);
+  bool pocketTermToggleButton(const char* label, bool on, const ImVec2& size);
   void touchMoveTo(float x, float y);
   void touchPress();
   void touchRelease();
   void feedTouchToImGui();
   void hideTooltips();
   float inertialScrollTolerance();
+  void drawWaveStyleRow();
+  float waveSizeInputWidth(bool isLastInput);
+  float waveViewHeight(float leftoverHeight);
+  ImGuiChildFlags waveGenChildFlags();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();

@@ -333,6 +333,14 @@ static const char* sampleInfoTabNames[SAMPLE_INFO_TAB_COUNT]={
   _N("Info"), _N("Rate"), _N("Loop"), _N("Chips")
 };
 
+// A button that is lit while "on". Returns true when tapped.
+bool FurnaceGUI::pocketTermToggleButton(const char* label, bool on, const ImVec2& size) {
+  pushToggleColors(on);
+  const bool tapped=ImGui::Button(label,size);
+  popToggleColors();
+  return tapped;
+}
+
 // A row of equal-width tab buttons filling the row; the selected one is
 // lit. Returns the index of the tab tapped this frame, or -1.
 int FurnaceGUI::pocketTermTabRow(const char* const* names, int count, int selected) {
@@ -343,9 +351,7 @@ int FurnaceGUI::pocketTermTabRow(const char* const* names, int count, int select
   ImGui::PushID(names);
   for (int i=0; i<count; i++) {
     if (i>0) ImGui::SameLine();
-    pushToggleColors(i==selected);
-    if (ImGui::Button(_(names[i]),buttonSize)) tapped=i;
-    popToggleColors();
+    if (pocketTermToggleButton(_(names[i]),i==selected,buttonSize)) tapped=i;
   }
   ImGui::PopID();
   return tapped;
@@ -420,6 +426,62 @@ float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
   // the selection inputs get their own row under the waveform: leave room
   const float selectionRow=ImGui::GetFrameHeightWithSpacing();
   return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
+}
+
+// --- wavetable editor -----------------------------------------------------
+//
+// In PocketTerm mode the header wraps onto three rows that fill the width
+// (wave number and file buttons; Steps/Lines/Generator; Width and Height),
+// and the generator opens under the waveform instead of in a 250px column
+// beside it.
+
+// Steps / Lines / Generator, sharing one row. Stock Furnace has Steps and
+// Lines as radio buttons and the generator behind a small arrow button.
+void FurnaceGUI::drawWaveStyleRow() {
+  const ImVec2 buttonSize(rowItemWidth(3),0.0f);
+  if (pocketTermToggleButton(_("Steps"),waveEditStyle==0,buttonSize)) {
+    waveEditStyle=0;
+  }
+  ImGui::SameLine();
+  if (pocketTermToggleButton(_("Lines"),waveEditStyle==1,buttonSize)) {
+    waveEditStyle=1;
+  }
+  ImGui::SameLine();
+  if (pocketTermToggleButton(_("Generator"),waveGenVisible,buttonSize)) {
+    waveGenVisible=!waveGenVisible;
+  }
+}
+
+// Width of the wavetable's Width and Height inputs. Stock: 96px each.
+// PocketTerm: the two share their row, around the "Height" label between
+// them; the last one takes whatever is left.
+float FurnaceGUI::waveSizeInputWidth(bool isLastInput) {
+  if (!settings.pocketTermMode) return 96.0f*dpiScale;
+
+  const float rest=ImGui::GetContentRegionAvail().x;
+  if (isLastInput) return rest;
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  const float heightLabel=ImGui::CalcTextSize(_("Height")).x;
+  return (rest-heightLabel-2.0f*gap)*0.5f;
+}
+
+// Height of the waveform. Stock: whatever is left in the window. In
+// PocketTerm mode with the generator open, the waveform gets a share of
+// the screen so the generator below it is in view too; the window scrolls
+// to reach the rest.
+static const float waveViewShareWithGenerator=0.4f; // of canvasH
+
+float FurnaceGUI::waveViewHeight(float leftoverHeight) {
+  if (!settings.pocketTermMode || !waveGenVisible) return leftoverHeight;
+  return MIN(leftoverHeight,waveViewShareWithGenerator*canvasH);
+}
+
+// The generator panel normally scrolls inside a box as tall as the
+// waveform. Under the waveform (PocketTerm) it grows to fit its contents
+// instead, so there is one scroll (the window's), not a box inside it.
+ImGuiChildFlags FurnaceGUI::waveGenChildFlags() {
+  if (!settings.pocketTermMode) return ImGuiChildFlags_None;
+  return ImGuiChildFlags_AutoResizeY;
 }
 
 // --- touch input ----------------------------------------------------------
