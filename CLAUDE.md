@@ -35,8 +35,8 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - **Fill the available space.** Controls stretch to the edges of their area, not sit at their minimum size with empty space beside them.
 - **Responsive over hard-coded.** Sizes come from the screen or the area they're in (e.g. a share of `canvasH`, or the available width split evenly), not fixed pixel counts. Named constants for the shares.
 - **Nothing cut off.** Rows that don't fit wrap to a new line instead of running off the right edge.
-- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 4 per row at the same size.
-- **Text size: 20px** for both the pattern editor (`patFontSize=20`) and the mobile menu buttons. Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
+- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 3 per row at the same size.
+- **Text size:** pattern editor 20px (`patFontSize=20`); mobile menu buttons a third bigger (about 27px). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
 - Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
 
 ## Long-term

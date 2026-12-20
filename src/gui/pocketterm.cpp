@@ -42,7 +42,7 @@ float FurnaceGUI::mobileMenuWidth() {
 // tabs and the toolbar below them, so the two line up as one grid.
 int FurnaceGUI::mobileMenuColumns() {
   if (settings.pocketTermMode) {
-    return 4;
+    return 3;
   }
 
   // stock Furnace: 5 scene tabs per row
@@ -54,7 +54,7 @@ int FurnaceGUI::mobileMenuColumns() {
 // tabs stay finger-sized at any resolution.
 float FurnaceGUI::mobileMenuTabHeight() {
   if (settings.pocketTermMode) {
-    const float shareOfScreenHeight=0.09f; // about 43px on a 480px screen
+    const float shareOfScreenHeight=0.11f; // about 53px on a 480px screen
     return shareOfScreenHeight*canvasH;
   }
 
@@ -67,10 +67,11 @@ float FurnaceGUI::mobileMenuTabHeight() {
 // Use it as ImGui::PushFont(NULL,mobileMenuFontSize()).
 float FurnaceGUI::mobileMenuFontSize() {
   if (settings.pocketTermMode) {
-    // same size Joey uses for the pattern editor (patFontSize=20),
-    // so the menu and the editor read alike
-    const float pocketTermFontSize=20.0f;
-    return pocketTermFontSize*dpiScale;
+    // a third bigger than the pattern editor's 20px (patFontSize=20),
+    // since the menu buttons have room to spare
+    const float patternFontSize=20.0f;
+    const float menuFontSize=patternFontSize*4.0f/3.0f; // about 27px
+    return menuFontSize*dpiScale;
   }
 
   return 0.0f;
