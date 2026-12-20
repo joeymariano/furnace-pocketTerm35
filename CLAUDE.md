@@ -4,7 +4,8 @@ Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tr
 
 - `origin`: github.com/joeymariano/furnace-pocketTerm35
 - `upstream`: github.com/tildearrow/furnace
-- Based on upstream **dev260** (`DIV_VERSION` in `src/engine/engine.h`), fork point around commit `983cd3b25`
+- Based on upstream **dev260** (`DIV_VERSION` in `src/engine/engine.h`), fork point around commit `983cd3b25` (still upstream's latest as of 2026-12-20)
+- `pocketterm` is pushed to `origin` (first push 2026-12-20)
 
 ## Device facts (ask Joey for anything still blank)
 
@@ -57,7 +58,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
 
 **Next time, start here:**
-1. **Uncommitted:** hiding the "dev260" watermark in PocketTerm mode (`gui.cpp`, around the `DIV_UNSTABLE` block). Not built yet: build, check, commit.
+1. **Committed, not built yet:** hiding the "dev260" watermark in PocketTerm mode (`gui.cpp`, the `DIV_UNSTABLE` block). Build and check it on the device.
 2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (e.g. the faint mute/solo icons in the pattern header).
 3. Check stock Furnace with PocketTerm mode **off** (not done this round).
 4. Version the device config: copy `furnace.cfg` (at least the key bindings above) into `tools/pocketterm/`, with a restore step.
