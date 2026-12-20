@@ -486,7 +486,7 @@ bool FurnaceGUI::exportConfig(String path) {
 
 void FurnaceGUI::resetColors() {
   for (int i=0; i<GUI_COLOR_MAX; i++) {
-    uiColors[i]=ImGui::ColorConvertU32ToFloat4(guiColors[i].defaultColor);
+    uiColors[i]=ImGui::ColorConvertU32ToFloat4(defaultGUIColor(i));
   }
 }
 

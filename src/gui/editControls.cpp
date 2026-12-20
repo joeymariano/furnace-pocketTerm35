@@ -512,7 +512,7 @@ void FurnaceGUI::drawMobileControls() {
         }
         break;
       case GUI_SCENE_SONG:
-        // PocketTerm: Song has its own screen (drawSongScene), not the menu
+        // PocketTerm: Song has its own screen (drawMenuScene), not the menu
         if (!settings.pocketTermMode) drawMobileSongContent();
         break;
       case GUI_SCENE_CHANNELS:
@@ -526,7 +526,7 @@ void FurnaceGUI::drawMobileControls() {
         ImGui::Text(_("What the hell..."));
         break;
       case GUI_SCENE_OTHER:
-        // PocketTerm: Other has its own screen (drawOtherScene), not the menu
+        // PocketTerm: Other has its own screen (drawMenuScene), not the menu
         if (!settings.pocketTermMode) drawMobileOtherContent();
         break;
     }
@@ -1080,7 +1080,7 @@ void FurnaceGUI::drawEditControls() {
 
 // Song file buttons and Song Info/Subsongs/Speed/Comments tabs. Stock mobile
 // UI shows them inside the menu; PocketTerm mode on their own screen
-// (drawSongScene in pocketterm.cpp).
+// (drawMenuScene in pocketterm.cpp).
 void FurnaceGUI::drawMobileSongContent() {
   const ImVec2 fileButton=toolbarButtonSize();
   if (ImGui::Button(_("New"),fileButton)) {
@@ -1142,7 +1142,7 @@ void FurnaceGUI::drawMobileSongContent() {
 }
 
 // Other's grid of tool buttons. Stock mobile UI shows them inside the menu;
-// PocketTerm mode on their own screen (drawOtherScene in pocketterm.cpp),
+// PocketTerm mode on their own screen (drawMenuScene in pocketterm.cpp),
 // 3 per row: labels such as "Compat Flags" don't fit in a quarter at 26px.
 void FurnaceGUI::drawMobileOtherContent() {
   const ImVec2 otherButton=settings.pocketTermMode?ImVec2(rowItemWidth(3),mobileMenuTabHeight()):ImVec2(0,0);

@@ -22,11 +22,22 @@
 // settings.pocketTermMode is on; with it off, stock Furnace is unchanged.
 
 #include "gui.h"
+#include "guiConst.h" // guiColors: stock default colors
 
 // Width of the strip of play controls on the left (landscape).
 // Matches the "Mobile Controls" window size in editControls.cpp.
 static float controlsStripWidth(float canvasH) {
   return 0.16f*canvasH;
+}
+
+// Where the current screen (pattern, sample editor...) goes: everything
+// right of the play strip (above it in portrait). Used to center things
+// such as the pencil grid and the octave badge in the visible space.
+ImRect FurnaceGUI::sceneArea() {
+  if (portrait) {
+    return ImRect(0.0f,0.0f,canvasW,canvasH-0.16f*canvasW);
+  }
+  return ImRect(controlsStripWidth(canvasH),0.0f,canvasW,canvasH);
 }
 
 // How wide the slide-out mobile menu is in landscape, in pixels.
@@ -125,7 +136,7 @@ void FurnaceGUI::toolbarSameLine(const ImVec2& buttonSize) {
 // tapped. In PocketTerm mode the menu then slides shut so the chosen
 // screen is visible right away.
 // Every scene has a screen of its own (Song and Other get theirs in
-// PocketTerm mode: drawSongScene, drawOtherScene), so the menu always closes.
+// PocketTerm mode: drawMenuScene), so the menu always closes.
 void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
   mobScene=scene;
 
@@ -146,8 +157,8 @@ void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
 //   3 4 5    (4 = pencil)
 //   6 7 8
 
-const int mobileEditGridSide=3;
-const float mobileEditGridShareOfScreen=0.75f; // grid width and height vs. the screen's
+static const int mobileEditGridSide=3;
+static const float mobileEditGridShareOfScreen=0.75f; // grid width and height vs. the screen's
 
 // Text size for the edit buttons' labels. 0 means "keep the current size".
 float FurnaceGUI::mobileEditFontSize() {
@@ -187,14 +198,14 @@ int FurnaceGUI::mobileEditGridCell(int buttonIndex) {
 void FurnaceGUI::mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& size) {
   if (!settings.pocketTermMode) return;
 
-  // the grid area: 3/4 of the space right of the play controls strip,
+  // the grid area: 3/4 of the space beside the play controls strip,
   // centered in that space, so the strip stays visible
-  const float stripWidth=controlsStripWidth(canvasH);
-  const ImVec2 space(canvasW-stripWidth,canvasH);
+  const ImRect area=sceneArea();
+  const ImVec2 space=area.GetSize();
   const ImVec2 gridSize(space.x*mobileEditGridShareOfScreen,space.y*mobileEditGridShareOfScreen);
   const ImVec2 gridOrigin(
-    stripWidth+(space.x-gridSize.x)*0.5f,
-    (space.y-gridSize.y)*0.5f
+    area.Min.x+(space.x-gridSize.x)*0.5f,
+    area.Min.y+(space.y-gridSize.y)*0.5f
   );
 
   // cell size: the grid area split into 3x3, with a gap between cells
@@ -314,11 +325,11 @@ void FurnaceGUI::placeNextPopupUnderAnchor() {
 // leave the waveform as much room as possible. Stock Furnace shows
 // everything at once, as before.
 
-const char* sampleToolGroupNames[SAMPLE_TOOL_GROUP_COUNT]={
+static const char* sampleToolGroupNames[SAMPLE_TOOL_GROUP_COUNT]={
   _N("Edit"), _N("Process"), _N("Effects"), _N("Loop"), _N("Play")
 };
 
-const char* sampleInfoTabNames[SAMPLE_INFO_TAB_COUNT]={
+static const char* sampleInfoTabNames[SAMPLE_INFO_TAB_COUNT]={
   _N("Info"), _N("Rate"), _N("Loop"), _N("Chips")
 };
 
@@ -411,52 +422,38 @@ float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
   return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
 }
 
-// --- Song screen ----------------------------------------------------------
+// --- scene windows --------------------------------------------------------
 
 // Position and size of a mobile scene window: right of the play strip
 // (below it in portrait), sliding along as the menu opens. Same numbers as
 // the stock scene windows (e.g. drawSampleEdit).
 void FurnaceGUI::placeMobileSceneWindow() {
-  const float stripSize=portrait?0.16f*canvasW:controlsStripWidth(canvasH);
-  const float pianoSize=pianoOpen?(portrait?0.4f*canvasW:0.3f*canvasH):0.0f;
-  if (portrait) {
-    patWindowPos=ImVec2(0.0f,mobileMenuPos*-0.65f*canvasH);
-    patWindowSize=ImVec2(canvasW,canvasH-stripSize-pianoSize);
-  } else {
-    patWindowPos=ImVec2(stripSize+mobileMenuWidth()*mobileMenuPos,0.0f);
-    patWindowSize=ImVec2(canvasW-stripSize,canvasH-pianoSize);
-  }
+  const ImRect area=sceneArea();
+  const float pianoHeight=pianoOpen?(portrait?0.4f*canvasW:0.3f*canvasH):0.0f;
+  // the window slides away from the menu as it opens
+  const ImVec2 slide=portrait?ImVec2(0.0f,mobileMenuPos*-0.65f*canvasH):ImVec2(mobileMenuWidth()*mobileMenuPos,0.0f);
+  patWindowPos=area.Min+slide;
+  patWindowSize=ImVec2(area.GetWidth(),area.GetHeight()-pianoHeight);
   ImGui::SetNextWindowPos(patWindowPos);
   ImGui::SetNextWindowSize(patWindowSize);
 }
 
 // Song and Other live inside the menu in stock mobile UI. In PocketTerm
-// mode they open as screens to the right, like Sample. Both use this
-// window: placed like the other scenes, 26px text. Always pair
-// begin/endMenuSceneWindow; draw the content only if begin returns true,
-// and hand that result to end.
-bool FurnaceGUI::beginMenuSceneWindow(const char* name) {
+// mode they open as screens of their own, like Sample: placed like the
+// other scenes, with 26px text.
+void FurnaceGUI::drawMenuScene() {
+  const bool isSong=(mobScene==GUI_SCENE_SONG);
   placeMobileSceneWindow();
-  const bool visible=ImGui::Begin(name,NULL,globalWinFlags,_(name));
-  if (visible) ImGui::PushFont(NULL,pocketTermFontSize());
-  return visible;
-}
-
-void FurnaceGUI::endMenuSceneWindow(bool visible) {
-  if (visible) ImGui::PopFont(); // begin pushed it only when visible
+  if (ImGui::Begin(isSong?"Song":"Other",NULL,globalWinFlags,isSong?_("Song"):_("Other"))) {
+    ImGui::PushFont(NULL,pocketTermFontSize());
+    if (isSong) {
+      drawMobileSongContent();
+    } else {
+      drawMobileOtherContent();
+    }
+    ImGui::PopFont();
+  }
   ImGui::End();
-}
-
-void FurnaceGUI::drawSongScene() {
-  const bool visible=beginMenuSceneWindow("Song");
-  if (visible) drawMobileSongContent();
-  endMenuSceneWindow(visible);
-}
-
-void FurnaceGUI::drawOtherScene() {
-  const bool visible=beginMenuSceneWindow("Other");
-  if (visible) drawMobileOtherContent();
-  endMenuSceneWindow(visible);
 }
 
 // A fixed stock size (e.g. a mixer slider's width), grown in PocketTerm
@@ -465,4 +462,178 @@ void FurnaceGUI::drawOtherScene() {
 float FurnaceGUI::scaleWithPocketTermFont(float stockSize) {
   if (!settings.pocketTermMode) return stockSize;
   return stockSize*pocketTermFontSize()/MAIN_FONT_SIZE;
+}
+
+// --- octave badge -----------------------------------------------------------
+//
+// The PocketTerm has no octave display on screen. In PocketTerm mode, when
+// the octave changes (e.g. with < and >) a badge with the new octave shows
+// in the middle of the screen, stays for a second, then fades out.
+
+static const double octaveBadgeHoldSeconds=1.0;
+static const double octaveBadgeFadeSeconds=0.3;
+static const float octaveBadgeSizeShareOfScreen=0.3f; // of canvasH
+
+void FurnaceGUI::drawOctaveBadge() {
+  if (!settings.pocketTermMode) return;
+
+  const double now=ImGui::GetTime();
+  if (!octaveBadgeSeenOctave) {
+    // first frame: remember the octave, but no badge at startup
+    octaveBadgeSeenOctave=true;
+    octaveBadgeOctave=curOctave;
+  }
+  if (curOctave!=octaveBadgeOctave) {
+    octaveBadgeShownAt=now;
+    octaveBadgeOctave=curOctave;
+  }
+
+  const double age=now-octaveBadgeShownAt;
+  if (age>=octaveBadgeHoldSeconds+octaveBadgeFadeSeconds) return;
+  WAKE_UP; // keep redrawing until the fade is over
+
+  float opacity=1.0f;
+  if (age>octaveBadgeHoldSeconds) {
+    opacity=1.0f-(float)((age-octaveBadgeHoldSeconds)/octaveBadgeFadeSeconds);
+  }
+
+  // a rounded square in the middle of the area beside the play strip
+  const float side=octaveBadgeSizeShareOfScreen*canvasH;
+  const ImVec2 center=sceneArea().GetCenter();
+  const ImVec2 boxMin(center.x-side*0.5f,center.y-side*0.5f);
+  const ImVec2 boxMax(center.x+side*0.5f,center.y+side*0.5f);
+
+  ImDrawList* dl=ImGui::GetForegroundDrawList();
+  ImU32 boxColor=ImGui::GetColorU32(ImGuiCol_Button,opacity);
+  ImU32 textColor=ImGui::GetColorU32(ImGuiCol_Text,opacity);
+  dl->AddRectFilled(boxMin,boxMax,boxColor,ImGui::GetStyle().FrameRounding*2.0f);
+
+  // small "Octave" label on top, big number below it
+  ImFont* font=ImGui::GetFont();
+  const char* label=_("Octave");
+  const float labelSize=0.18f*side;
+  const ImVec2 labelExtent=font->CalcTextSizeA(labelSize,FLT_MAX,0.0f,label);
+  dl->AddText(font,labelSize,ImVec2(center.x-labelExtent.x*0.5f,boxMin.y+0.08f*side),textColor,label);
+
+  const String number=fmt::sprintf("%d",curOctave);
+  const float numberSize=0.6f*side;
+  const ImVec2 numberExtent=font->CalcTextSizeA(numberSize,FLT_MAX,0.0f,number.c_str());
+  dl->AddText(font,numberSize,ImVec2(center.x-numberExtent.x*0.5f,boxMax.y-0.08f*side-numberExtent.y),textColor,number.c_str());
+}
+
+// --- default colors: Dracula ------------------------------------------------
+//
+// A PocketTerm build (cmake -DPOCKETTERM=ON) starts with the Dracula theme
+// (draculatheme.com). Like the other build defaults it only applies when
+// furnace.cfg has no color of its own, and Settings > Color > Reset
+// defaults goes back to it. Stock builds keep Furnace's own colors.
+
+#ifdef POCKETTERM
+// the Dracula palette, as 0xRRGGBB
+static const unsigned int draculaBackground=0x282a36;
+static const unsigned int draculaDarker=0x21222c; // pop-ups and gutters
+static const unsigned int draculaCurrentLine=0x44475a;
+static const unsigned int draculaForeground=0xf8f8f2;
+static const unsigned int draculaComment=0x6272a4;
+static const unsigned int draculaCyan=0x8be9fd;
+static const unsigned int draculaGreen=0x50fa7b;
+static const unsigned int draculaOrange=0xffb86c;
+static const unsigned int draculaPink=0xff79c6;
+static const unsigned int draculaPurple=0xbd93f9;
+static const unsigned int draculaRed=0xff5555;
+static const unsigned int draculaYellow=0xf1fa8c;
+
+struct ThemeColor {
+  FurnaceGUIColors color;
+  unsigned int rgb;
+  unsigned char opacity; // 255 = solid
+};
+
+static const ThemeColor draculaTheme[]={
+  {GUI_COLOR_BACKGROUND,draculaBackground,255},
+  {GUI_COLOR_FRAME_BACKGROUND,draculaBackground,255},
+  {GUI_COLOR_FRAME_BACKGROUND_CHILD,draculaBackground,255},
+  {GUI_COLOR_FRAME_BACKGROUND_POPUP,draculaDarker,255},
+  {GUI_COLOR_HEADER,draculaCurrentLine,255},
+  {GUI_COLOR_TEXT,draculaForeground,255},
+  {GUI_COLOR_TEXT_DISABLED,draculaComment,255},
+  {GUI_COLOR_ACCENT_PRIMARY,draculaPurple,255},
+  {GUI_COLOR_ACCENT_SECONDARY,draculaPink,255},
+  {GUI_COLOR_BORDER,draculaCurrentLine,255},
+  {GUI_COLOR_SEPARATOR,draculaCurrentLine,255},
+  {GUI_COLOR_SCROLL_BACKGROUND,draculaDarker,255},
+  {GUI_COLOR_SCROLL,draculaCurrentLine,255},
+  {GUI_COLOR_SCROLL_HOVER,draculaComment,255},
+  {GUI_COLOR_SCROLL_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_BUTTON,draculaCurrentLine,255},
+  {GUI_COLOR_BUTTON_HOVER,draculaComment,255},
+  {GUI_COLOR_BUTTON_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_TAB,draculaCurrentLine,255},
+  {GUI_COLOR_TAB_HOVER,draculaComment,255},
+  {GUI_COLOR_TAB_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_TAB_UNFOCUSED,draculaCurrentLine,255},
+  {GUI_COLOR_TAB_UNFOCUSED_ACTIVE,draculaComment,255},
+  {GUI_COLOR_IMGUI_HEADER,draculaCurrentLine,255},
+  {GUI_COLOR_IMGUI_HEADER_HOVER,draculaComment,255},
+  {GUI_COLOR_IMGUI_HEADER_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_WIDGET_BACKGROUND,draculaCurrentLine,255},
+  {GUI_COLOR_WIDGET_BACKGROUND_HOVER,draculaComment,255},
+  {GUI_COLOR_WIDGET_BACKGROUND_ACTIVE,draculaComment,255},
+  {GUI_COLOR_SLIDER_GRAB,draculaPurple,255},
+  {GUI_COLOR_SLIDER_GRAB_ACTIVE,draculaPink,255},
+  {GUI_COLOR_CHECK_MARK,draculaGreen,255},
+  {GUI_COLOR_TEXT_SELECTION,draculaPurple,100},
+  {GUI_COLOR_TOGGLE_OFF,draculaCurrentLine,255},
+  {GUI_COLOR_TOGGLE_ON,draculaPurple,255},
+  {GUI_COLOR_DESTRUCTIVE,draculaRed,255},
+  {GUI_COLOR_WARNING,draculaOrange,255},
+  {GUI_COLOR_ERROR,draculaRed,255},
+
+  {GUI_COLOR_CHANNEL_FM,draculaCyan,255},
+  {GUI_COLOR_CHANNEL_PULSE,draculaGreen,255},
+  {GUI_COLOR_CHANNEL_NOISE,draculaForeground,255},
+  {GUI_COLOR_CHANNEL_WAVE,draculaPink,255},
+  {GUI_COLOR_CHANNEL_PCM,draculaOrange,255},
+  {GUI_COLOR_CHANNEL_OP,draculaPurple,255},
+
+  {GUI_COLOR_PATTERN_BG,draculaBackground,255},
+  {GUI_COLOR_PATTERN_CURSOR,draculaPurple,130},
+  {GUI_COLOR_PATTERN_SELECTION,draculaPurple,70},
+  {GUI_COLOR_PATTERN_HI_1,draculaCurrentLine,140},
+  {GUI_COLOR_PATTERN_HI_2,draculaComment,110},
+  {GUI_COLOR_PATTERN_ROW_INDEX,draculaCyan,255},
+  {GUI_COLOR_PATTERN_ROW_INDEX_HI1,draculaYellow,255},
+  {GUI_COLOR_PATTERN_ROW_INDEX_HI2,draculaPink,255},
+  {GUI_COLOR_PATTERN_ACTIVE,draculaForeground,255},
+  {GUI_COLOR_PATTERN_INACTIVE,draculaComment,255},
+  {GUI_COLOR_PATTERN_INS,draculaCyan,255},
+  {GUI_COLOR_PATTERN_VOLUME_MAX,draculaGreen,255},
+  {GUI_COLOR_PATTERN_EFFECT_INVALID,draculaRed,255},
+  {GUI_COLOR_PATTERN_EFFECT_PITCH,draculaYellow,255},
+  {GUI_COLOR_PATTERN_EFFECT_VOLUME,draculaGreen,255},
+  {GUI_COLOR_PATTERN_EFFECT_PANNING,draculaCyan,255},
+  {GUI_COLOR_PATTERN_EFFECT_SONG,draculaRed,255},
+  {GUI_COLOR_PATTERN_EFFECT_TIME,draculaPurple,255},
+  {GUI_COLOR_PATTERN_EFFECT_SPEED,draculaPink,255},
+  {GUI_COLOR_PATTERN_EFFECT_SYS_PRIMARY,draculaOrange,255},
+  {GUI_COLOR_PATTERN_EFFECT_SYS_SECONDARY,draculaYellow,255},
+  {GUI_COLOR_PATTERN_EFFECT_MISC,draculaForeground,255},
+
+  {GUI_COLOR_ORDER_ROW_INDEX,draculaCyan,255},
+  {GUI_COLOR_ORDER_ACTIVE,draculaPurple,90},
+  {GUI_COLOR_ORDER_SELECTED,draculaPink,70},
+  {GUI_COLOR_ORDER_INACTIVE,draculaForeground,255},
+};
+#endif
+
+// Furnace's default for one color, or the Dracula one in a PocketTerm build.
+unsigned int FurnaceGUI::defaultGUIColor(int color) {
+#ifdef POCKETTERM
+  for (const ThemeColor& themeColor: draculaTheme) {
+    if (themeColor.color!=color) continue;
+    const unsigned int rgb=themeColor.rgb;
+    return IM_COL32((rgb>>16)&0xff,(rgb>>8)&0xff,rgb&0xff,themeColor.opacity);
+  }
+#endif
+  return guiColors[color].defaultColor;
 }

@@ -5841,6 +5841,7 @@ bool FurnaceGUI::loop() {
       //globalWinFlags=ImGuiWindowFlags_NoTitleBar;
       // scene handling goes here!
       MEASURE(mobileControls,drawMobileControls());
+      drawOctaveBadge(); // PocketTerm: shows the octave briefly when it changes
       switch (mobScene) {
         case GUI_SCENE_ORDERS:
           ordersOpen=true;
@@ -5882,14 +5883,9 @@ bool FurnaceGUI::loop() {
           MEASURE(mixer,drawMixer());
           break;
         case GUI_SCENE_SONG:
-          if (settings.pocketTermMode) {
-            drawSongScene();
-            break;
-          }
-          // intentional fallthrough: stock shows the pattern behind the menu
         case GUI_SCENE_OTHER:
           if (settings.pocketTermMode) {
-            drawOtherScene();
+            drawMenuScene();
             break;
           }
           // intentional fallthrough: stock shows the pattern behind the menu

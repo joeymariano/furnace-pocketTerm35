@@ -1911,6 +1911,9 @@ class FurnaceGUI {
   unsigned int userEvents;
   float mobileMenuPos, autoButtonSize, mobileEditAnim;
   ImVec2 popupAnchorMin, popupAnchorMax; // see rememberPopupAnchor()
+  int octaveBadgeOctave=0; // octave last seen by drawOctaveBadge()
+  bool octaveBadgeSeenOctave=false;
+  double octaveBadgeShownAt=-1000.0;
   int sampleToolGroup=SAMPLE_TOOL_GROUP_EDIT; // PocketTerm sample editor
   int sampleInfoTab=SAMPLE_INFO_TAB_INFO;
   bool sampleToolGroupWasSkipping=false;
@@ -3385,13 +3388,13 @@ class FurnaceGUI {
   void toolbarSameLine(const ImVec2& buttonSize);
   void selectMobileScene(FurnaceGUIMobileScenes scene);
   void drawMobileSongContent();
-  void drawSongScene();
   void drawMobileOtherContent();
-  void drawOtherScene();
-  bool beginMenuSceneWindow(const char* name);
-  void endMenuSceneWindow(bool visible);
+  void drawMenuScene();
+  ImRect sceneArea();
   void placeMobileSceneWindow();
   float scaleWithPocketTermFont(float stockSize);
+  unsigned int defaultGUIColor(int color);
+  void drawOctaveBadge();
   float mobileEditFontSize();
   float mobileEditLabelFontSize(const char* label, const ImVec2& buttonSize);
   static const int mobileEditPencilCell=4; // middle of the 3x3 edit grid
