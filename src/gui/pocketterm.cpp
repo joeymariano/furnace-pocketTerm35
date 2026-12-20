@@ -458,3 +458,11 @@ void FurnaceGUI::drawOtherScene() {
   if (visible) drawMobileOtherContent();
   endMenuSceneWindow(visible);
 }
+
+// A fixed stock size (e.g. a mixer slider's width), grown in PocketTerm
+// mode by as much as the text grows (26px vs the normal font size), so the
+// control stays in proportion with its bigger label.
+float FurnaceGUI::scaleWithPocketTermFont(float stockSize) {
+  if (!settings.pocketTermMode) return stockSize;
+  return stockSize*pocketTermFontSize()/MAIN_FONT_SIZE;
+}

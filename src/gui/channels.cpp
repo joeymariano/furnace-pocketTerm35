@@ -38,12 +38,15 @@ void FurnaceGUI::drawChannels() {
     //ImGui::SetNextWindowSizeConstraints(ImVec2(440.0f*dpiScale,400.0f*dpiScale),ImVec2(canvasW,canvasH));
   }
   if (ImGui::Begin("Channels",&channelsOpen,globalWinFlags,_("Channels"))) {
+    ImGui::PushFont(NULL,pocketTermFontSize());
     if (ImGui::BeginTable("ChannelList",6)) {
       ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,0.0);
       ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,0.0);
       ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthFixed,0.0);
       ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthStretch,0.0);
-      ImGui::TableSetupColumn("c4",ImGuiTableColumnFlags_WidthFixed,48.0f*dpiScale);
+      // short name ("F1", "S3"): in PocketTerm mode sized to the bigger text
+      const float shortNameWidth=settings.pocketTermMode?3.0f*ImGui::GetFontSize():48.0f*dpiScale;
+      ImGui::TableSetupColumn("c4",ImGuiTableColumnFlags_WidthFixed,shortNameWidth);
       ImGui::TableSetupColumn("c5",ImGuiTableColumnFlags_WidthFixed,0.0f);
       ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
       ImGui::TableNextColumn();
@@ -133,6 +136,7 @@ void FurnaceGUI::drawChannels() {
       }
       ImGui::EndTable();
     }
+    ImGui::PopFont();
   }
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_CHANNELS;
   ImGui::End();

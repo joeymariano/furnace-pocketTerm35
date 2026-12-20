@@ -3391,6 +3391,7 @@ class FurnaceGUI {
   bool beginMenuSceneWindow(const char* name);
   void endMenuSceneWindow(bool visible);
   void placeMobileSceneWindow();
+  float scaleWithPocketTermFont(float stockSize);
   float mobileEditFontSize();
   float mobileEditLabelFontSize(const char* label, const ImVec2& buttonSize);
   static const int mobileEditPencilCell=4; // middle of the 3x3 edit grid

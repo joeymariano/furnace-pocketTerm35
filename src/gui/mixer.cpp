@@ -226,9 +226,12 @@ void FurnaceGUI::drawMixer() {
     ImGui::SetNextWindowSizeConstraints(ImVec2(400.0f*dpiScale,200.0f*dpiScale),ImVec2(canvasW,canvasH));
   }
   if (ImGui::Begin("Mixer",&mixerOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Mixer"))) {
+    ImGui::PushFont(NULL,pocketTermFontSize());
     if (ImGui::BeginTabBar("MixerView")) {
       if (ImGui::BeginTabItem(_("Mixer"))) {
-        const float itemWidth=60*dpiScale;
+        // PocketTerm: sliders and meters widen along with the bigger text
+        const float itemWidth=scaleWithPocketTermFont(60*dpiScale);
+        const float masterWidth=scaleWithPocketTermFont(40*dpiScale);
         float maxY=ImGui::GetContentRegionAvail().y;
         if (settings.mixerLayout) {
           ImGui::TextUnformatted(_("Master Volume"));
@@ -261,13 +264,13 @@ void FurnaceGUI::drawMixer() {
           ImGui::SameLine();
           if (settings.mixerStyle==2) {
             ImVec2 pos=ImGui::GetCursorScreenPos();
-            drawVolMeterInternal(ImGui::GetWindowDrawList(),ImRect(pos,pos+ImVec2(40*dpiScale,maxY)),peak,e->getAudioDescGot().outChans,false);
+            drawVolMeterInternal(ImGui::GetWindowDrawList(),ImRect(pos,pos+ImVec2(masterWidth,maxY)),peak,e->getAudioDescGot().outChans,false);
             ImGui::PushStyleColor(ImGuiCol_FrameBg,0);
             ImGui::PushStyleColor(ImGuiCol_FrameBgActive,0);
             ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,127<<IM_COL32_A_SHIFT);
             ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,0);
           }
-          if (ImGui::VSliderFloat("##mixerMaster",ImVec2(40*dpiScale,maxY),&e->song.masterVol,0,3,"%.2fx")) {
+          if (ImGui::VSliderFloat("##mixerMaster",ImVec2(masterWidth,maxY),&e->song.masterVol,0,3,"%.2fx")) {
             if (e->song.masterVol<0) e->song.masterVol=0;
             if (e->song.masterVol>3) e->song.masterVol=3;
             MARK_MODIFIED;
@@ -278,8 +281,8 @@ void FurnaceGUI::drawMixer() {
             ImGui::PopStyleVar();
           } else if (settings.mixerStyle==1) {
             ImVec2 pos=ImGui::GetCursorScreenPos();
-            drawVolMeterInternal(ImGui::GetWindowDrawList(),ImRect(pos,pos+ImVec2(40*dpiScale,maxY)),peak,e->getAudioDescGot().outChans,false);
-            ImGui::Dummy(ImVec2(40*dpiScale,maxY));
+            drawVolMeterInternal(ImGui::GetWindowDrawList(),ImRect(pos,pos+ImVec2(masterWidth,maxY)),peak,e->getAudioDescGot().outChans,false);
+            ImGui::Dummy(ImVec2(masterWidth,maxY));
             ImGui::SameLine();
           }
           // figure out if we need to cut the height for the scrollbar
@@ -482,7 +485,7 @@ void FurnaceGUI::drawMixer() {
       }
       ImGui::EndTabBar();
     }
-
+    ImGui::PopFont();
   }
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_MIXER;
   ImGui::End();

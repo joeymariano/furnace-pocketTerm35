@@ -39,11 +39,15 @@ void FurnaceGUI::drawSysManager() {
     //ImGui::SetNextWindowSizeConstraints(ImVec2(440.0f*dpiScale,400.0f*dpiScale),ImVec2(canvasW,canvasH));
   }
   if (ImGui::Begin("Chip Manager",&sysManagerOpen,globalWinFlags,_("Chip Manager"))) {
+    ImGui::PushFont(NULL,pocketTermFontSize());
     ImGuiStorage* openedConfig=ImGui::GetStateStorage();
+    // PocketTerm: at 26px the three options don't fit on one 640px line,
+    // so each gets its own line
+    const bool optionsOnOneLine=!settings.pocketTermMode;
     ImGui::Checkbox(_("Preserve channel order"),&preserveChanPos);
-    ImGui::SameLine();
+    if (optionsOnOneLine) ImGui::SameLine();
     ImGui::Checkbox(_("Clone channel data"),&sysDupCloneChannels);
-    ImGui::SameLine();
+    if (optionsOnOneLine) ImGui::SameLine();
     ImGui::Checkbox(_("Clone at end"),&sysDupEnd);
 
     // this is a "rack" style chip list
@@ -195,6 +199,7 @@ void FurnaceGUI::drawSysManager() {
         ImGui::EndPopup();
       }
     }
+    ImGui::PopFont();
   }
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_SYS_MANAGER;
   ImGui::End();
