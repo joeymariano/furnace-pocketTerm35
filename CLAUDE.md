@@ -40,6 +40,29 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - **Text size:** pattern editor 26px (`patFontSize=26`, a device setting); mobile menu buttons 26px (in `pocketterm.cpp`). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
 - Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
 
+## Status (where we left off, 2026-12-20)
+
+**Done in PocketTerm mode** (all on branch `pocketterm`, built and running on the device):
+- Mobile menu: fills the width, 4 buttons per row, 26px text; every scene tab closes the menu.
+- Left play strip fills the screen height. Pencil buttons fly out into a 3x3 grid of circles.
+- Screens at 26px with big controls: Instrument (FM operators in two rows), Orders (big buttons on top; typed numbers move right, then to the next row), Sample (tool groups and Info/Rate/Loop tabs, roomy waveform, own Select row), Song and Other (own screens instead of inside the menu), Channels, Chips, Mixer (wider sliders).
+- Empty "Open or Create New" screens and the Create New chip list: double-size text, list opens under its button.
+- Octave badge: shows the new octave for a second when it changes.
+- PocketTerm build defaults: PocketTerm mode, mobile UI, full screen, 26px pattern font, Dracula colors.
+- Tools: `deploy.sh` (sync, build, relaunch), `set-config.sh` (edit settings, relaunch), `install-launcher.sh` (menu entry under Sound & Video and a taskbar button, installed).
+
+**Device-only settings** (in the Pi's `furnace.cfg`, not in git yet; set with `set-config.sh`):
+- `<` / `>` (Shift + `,` / `.`) = octave down / up, numpad keys kept: `keybind_GUI_ACTION_OCTAVE_DOWN=536870956,1073741908`, `keybind_GUI_ACTION_OCTAVE_UP=536870958,1073741909`
+- Del and Backspace only clear a note; Shift+Backspace is pull delete: `keybind_GUI_ACTION_PAT_DELETE=127,8`, `keybind_GUI_ACTION_PAT_PULL_DELETE=536870920`
+- Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
+
+**Next time, start here:**
+1. **Uncommitted:** hiding the "dev260" watermark in PocketTerm mode (`gui.cpp`, around the `DIV_UNSTABLE` block). Not built yet: build, check, commit.
+2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (e.g. the faint mute/solo icons in the pattern header).
+3. Check stock Furnace with PocketTerm mode **off** (not done this round).
+4. Version the device config: copy `furnace.cfg` (at least the key bindings above) into `tools/pocketterm/`, with a restore step.
+5. Open ideas: Patchbay tab options may be cut off at 26px; touch tooltips (e.g. "Remove order") pop up where the finger was, maybe turn them off in PocketTerm mode; Other screen is 3 per row (labels too long for 4), could shrink only long labels instead.
+
 ## Later (parked work)
 
 - **Wave screen**: deferred by Joey on 2026-12-20, since Genesis chips don't use wavetables. (The Sega CD's RF5C164 is sample-based, so the **Sample** screen matters more for Genesis + Sega CD.) When we return, the priority is **finger drawing on the canvas**:
@@ -95,7 +118,7 @@ Joey tries these on the device (names may differ slightly):
 
 Whatever is still crammed afterwards becomes the Phase 1 scope. Record it here.
 
-**Still crammed after Phase 0:** _(not done yet)_
+**Still crammed after Phase 0:** Phase 0 was skipped in practice: we went straight to targeted fixes (see Status above).
 
 ### Phase 1: targeted fixes (about a weekend)
 
