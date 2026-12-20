@@ -36,7 +36,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - **Responsive over hard-coded.** Sizes come from the screen or the area they're in (e.g. a share of `canvasH`, or the available width split evenly), not fixed pixel counts. Named constants for the shares.
 - **Nothing cut off.** Rows that don't fit wrap to a new line instead of running off the right edge.
 - **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 4 per row at the same size.
-- **Mobile menu collapse rule:** a button in the `>` menu closes the menu only if its result appears outside the menu (e.g. a scene tab like Pattern or Ins). If the action happens inside the menu (e.g. the Song and Other tabs, the instrument toolbar), the menu stays open.
+- **Mobile menu collapse rule:** a button in the `>` menu closes the menu only if its result appears outside the menu (e.g. a scene tab like Pattern or Ins). Song and Other also get their own screens to the right, so every scene tab closes the menu. If the action happens inside the menu (e.g. the instrument toolbar), the menu stays open.
 - **Text size:** pattern editor 26px (`patFontSize=26`, a device setting); mobile menu buttons 26px (in `pocketterm.cpp`). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
 - Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
 

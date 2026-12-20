@@ -124,17 +124,13 @@ void FurnaceGUI::toolbarSameLine(const ImVec2& buttonSize) {
 // Called when a scene tab (Pattern, Orders, Ins...) in the mobile menu is
 // tapped. In PocketTerm mode the menu then slides shut so the chosen
 // screen is visible right away.
-// Song and Other have no screen of their own: their controls live inside
-// the menu, so the menu stays open for those.
+// Every scene has a screen of its own (Song and Other get theirs in
+// PocketTerm mode: drawSongScene, drawOtherScene), so the menu always closes.
 void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
   mobScene=scene;
 
   if (!settings.pocketTermMode) return;
-
-  const bool sceneLivesInMenu=(scene==GUI_SCENE_SONG || scene==GUI_SCENE_OTHER);
-  if (!sceneLivesInMenu) {
-    mobileMenuOpen=false;
-  }
+  mobileMenuOpen=false;
 }
 
 // --- floating pencil (mobile edit) buttons ---------------------------------
@@ -413,4 +409,52 @@ float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
   // the selection inputs get their own row under the waveform: leave room
   const float selectionRow=ImGui::GetFrameHeightWithSpacing();
   return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
+}
+
+// --- Song screen ----------------------------------------------------------
+
+// Position and size of a mobile scene window: right of the play strip
+// (below it in portrait), sliding along as the menu opens. Same numbers as
+// the stock scene windows (e.g. drawSampleEdit).
+void FurnaceGUI::placeMobileSceneWindow() {
+  const float stripSize=portrait?0.16f*canvasW:controlsStripWidth(canvasH);
+  const float pianoSize=pianoOpen?(portrait?0.4f*canvasW:0.3f*canvasH):0.0f;
+  if (portrait) {
+    patWindowPos=ImVec2(0.0f,mobileMenuPos*-0.65f*canvasH);
+    patWindowSize=ImVec2(canvasW,canvasH-stripSize-pianoSize);
+  } else {
+    patWindowPos=ImVec2(stripSize+mobileMenuWidth()*mobileMenuPos,0.0f);
+    patWindowSize=ImVec2(canvasW-stripSize,canvasH-pianoSize);
+  }
+  ImGui::SetNextWindowPos(patWindowPos);
+  ImGui::SetNextWindowSize(patWindowSize);
+}
+
+// Song and Other live inside the menu in stock mobile UI. In PocketTerm
+// mode they open as screens to the right, like Sample. Both use this
+// window: placed like the other scenes, 26px text. Always pair
+// begin/endMenuSceneWindow; draw the content only if begin returns true,
+// and hand that result to end.
+bool FurnaceGUI::beginMenuSceneWindow(const char* name) {
+  placeMobileSceneWindow();
+  const bool visible=ImGui::Begin(name,NULL,globalWinFlags,_(name));
+  if (visible) ImGui::PushFont(NULL,pocketTermFontSize());
+  return visible;
+}
+
+void FurnaceGUI::endMenuSceneWindow(bool visible) {
+  if (visible) ImGui::PopFont(); // begin pushed it only when visible
+  ImGui::End();
+}
+
+void FurnaceGUI::drawSongScene() {
+  const bool visible=beginMenuSceneWindow("Song");
+  if (visible) drawMobileSongContent();
+  endMenuSceneWindow(visible);
+}
+
+void FurnaceGUI::drawOtherScene() {
+  const bool visible=beginMenuSceneWindow("Other");
+  if (visible) drawMobileOtherContent();
+  endMenuSceneWindow(visible);
 }

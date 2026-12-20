@@ -511,64 +511,10 @@ void FurnaceGUI::drawMobileControls() {
           drawSampleList(true);
         }
         break;
-      case GUI_SCENE_SONG: {
-        if (ImGui::Button(_("New"))) {
-          mobileMenuOpen=false;
-          //doAction(GUI_ACTION_NEW);
-          if (modified) {
-            showWarning(_("Unsaved changes! Save changes before creating a new song?"),GUI_WARN_NEW);
-          } else {
-            displayNew=true;
-          }
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Open"))) {
-          mobileMenuOpen=false;
-          doAction(GUI_ACTION_OPEN);
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Save"))) {
-          mobileMenuOpen=false;
-          doAction(GUI_ACTION_SAVE);
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Save as..."))) {
-          mobileMenuOpen=false;
-          doAction(GUI_ACTION_SAVE_AS);
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Export"))) {
-          doAction(GUI_ACTION_EXPORT);
-        }
-
-        if (ImGui::Button(_("Restore Backup"))) {
-          mobileMenuOpen=false;
-          doAction(GUI_ACTION_OPEN_BACKUP);
-        }
-
-        ImGui::Separator();
-
-        if (ImGui::BeginTabBar("MobileSong")) {
-          if (ImGui::BeginTabItem(_("Song Info"))) {
-            drawSongInfo(true);
-            ImGui::EndTabItem();
-          }
-          if (ImGui::BeginTabItem(_("Subsongs"))) {
-            drawSubSongs(true);
-            ImGui::EndTabItem();
-          }
-          if (ImGui::BeginTabItem(_("Speed"))) {
-            drawSpeed(true);
-            ImGui::EndTabItem();
-          }
-          if (ImGui::BeginTabItem(_("Comments"))) {
-            drawNotes(true);
-            ImGui::EndTabItem();
-          }
-          ImGui::EndTabBar();
-        }
+      case GUI_SCENE_SONG:
+        // PocketTerm: Song has its own screen (drawSongScene), not the menu
+        if (!settings.pocketTermMode) drawMobileSongContent();
         break;
-      }
       case GUI_SCENE_CHANNELS:
         ImGui::Text(_("Channels here..."));
         break;
@@ -579,107 +525,10 @@ void FurnaceGUI::drawMobileControls() {
       case GUI_SCENE_MIXER:
         ImGui::Text(_("What the hell..."));
         break;
-      case GUI_SCENE_OTHER: {
-        if (ImGui::Button(_("Osc"))) {
-          oscOpen=!oscOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("ChanOsc"))) {
-          chanOscOpen=!chanOscOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("RegView"))) {
-          regViewOpen=!regViewOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Stats"))) {
-          statsOpen=!statsOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Grooves"))) {
-          groovesOpen=!groovesOpen;
-        }
-        if (ImGui::Button(_("Compat Flags"))) {
-          compatFlagsOpen=!compatFlagsOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("XYOsc"))) {
-          xyOscOpen=!xyOscOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Meter"))) {
-          volMeterOpen=!volMeterOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Memory"))) {
-          memoryOpen=!memoryOpen;
-        }
-
-        if (ImGui::Button(_("CV"))) {
-          cvOpen=!cvOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Presets"))) {
-          userPresetsOpen=!userPresetsOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Backups"))) {
-          backupsManagerOpen=!backupsManagerOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("PatManager"))) {
-          patManagerOpen=!patManagerOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("CSPlayer"))) {
-          csPlayerOpen=!csPlayerOpen;
-        }
-
-        ImGui::Separator();
-
-        ImGui::Button(_("Panic"));
-        ImGui::SameLine();
-        if (ImGui::Button(_("Settings"))) {
-          mobileMenuOpen=false;
-          settingsOpen=true;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Log"))) {
-          logOpen=!logOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Debug"))) {
-          debugOpen=!debugOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("About"))) {
-          mobileMenuOpen=false;
-          mobileMenuPos=0.0f;
-          aboutOpen=true;
-        }
-        if (ImGui::Button(_("WelcPopup"))) {
-          tutorial.protoWelcome=false;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("EffectList"))) {
-          effectListOpen=!effectListOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("RefPlayer"))) {
-          refPlayerOpen=!refPlayerOpen;
-        }
-        if (ImGui::Button(_("Tuner"))) {
-          tunerOpen=!tunerOpen;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(_("Spectrum"))) {
-          spectrumOpen=!spectrumOpen;
-        }
-        if (ImGui::Button(_("Switch to Desktop Mode"))) {
-          toggleMobileUI(!mobileUI);
-        }
+      case GUI_SCENE_OTHER:
+        // PocketTerm: Other has its own screen (drawOtherScene), not the menu
+        if (!settings.pocketTermMode) drawMobileOtherContent();
         break;
-      }
     }
   }
   ImGui::End();
@@ -1226,5 +1075,178 @@ void FurnaceGUI::drawEditControls() {
       if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_EDIT_CONTROLS;
       ImGui::End();
       break;
+  }
+}
+
+// Song file buttons and Song Info/Subsongs/Speed/Comments tabs. Stock mobile
+// UI shows them inside the menu; PocketTerm mode on their own screen
+// (drawSongScene in pocketterm.cpp).
+void FurnaceGUI::drawMobileSongContent() {
+  const ImVec2 fileButton=toolbarButtonSize();
+  if (ImGui::Button(_("New"),fileButton)) {
+    mobileMenuOpen=false;
+    //doAction(GUI_ACTION_NEW);
+    if (modified) {
+      showWarning(_("Unsaved changes! Save changes before creating a new song?"),GUI_WARN_NEW);
+    } else {
+      displayNew=true;
+    }
+  }
+  toolbarSameLine(fileButton);
+  if (ImGui::Button(_("Open"),fileButton)) {
+    mobileMenuOpen=false;
+    doAction(GUI_ACTION_OPEN);
+  }
+  toolbarSameLine(fileButton);
+  if (ImGui::Button(_("Save"),fileButton)) {
+    mobileMenuOpen=false;
+    doAction(GUI_ACTION_SAVE);
+  }
+  toolbarSameLine(fileButton);
+  if (ImGui::Button(_("Save as..."),fileButton)) {
+    mobileMenuOpen=false;
+    doAction(GUI_ACTION_SAVE_AS);
+  }
+  toolbarSameLine(fileButton);
+  if (ImGui::Button(_("Export"),fileButton)) {
+    doAction(GUI_ACTION_EXPORT);
+  }
+  // PocketTerm: continue the 4-per-row grid; stock starts a new line here
+  if (settings.pocketTermMode) toolbarSameLine(fileButton);
+  if (ImGui::Button(_("Restore Backup"),fileButton)) {
+    mobileMenuOpen=false;
+    doAction(GUI_ACTION_OPEN_BACKUP);
+  }
+
+  ImGui::Separator();
+
+  if (ImGui::BeginTabBar("MobileSong")) {
+    if (ImGui::BeginTabItem(_("Song Info"))) {
+      drawSongInfo(true);
+      ImGui::EndTabItem();
+    }
+    if (ImGui::BeginTabItem(_("Subsongs"))) {
+      drawSubSongs(true);
+      ImGui::EndTabItem();
+    }
+    if (ImGui::BeginTabItem(_("Speed"))) {
+      drawSpeed(true);
+      ImGui::EndTabItem();
+    }
+    if (ImGui::BeginTabItem(_("Comments"))) {
+      drawNotes(true);
+      ImGui::EndTabItem();
+    }
+    ImGui::EndTabBar();
+  }
+}
+
+// Other's grid of tool buttons. Stock mobile UI shows them inside the menu;
+// PocketTerm mode on their own screen (drawOtherScene in pocketterm.cpp),
+// 3 per row: labels such as "Compat Flags" don't fit in a quarter at 26px.
+void FurnaceGUI::drawMobileOtherContent() {
+  const ImVec2 otherButton=settings.pocketTermMode?ImVec2(rowItemWidth(3),mobileMenuTabHeight()):ImVec2(0,0);
+  const ImVec2 wideButton=settings.pocketTermMode?ImVec2(ImGui::GetContentRegionAvail().x,mobileMenuTabHeight()):ImVec2(0,0);
+  if (ImGui::Button(_("Osc"),otherButton)) {
+    oscOpen=!oscOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("ChanOsc"),otherButton)) {
+    chanOscOpen=!chanOscOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("RegView"),otherButton)) {
+    regViewOpen=!regViewOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Stats"),otherButton)) {
+    statsOpen=!statsOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Grooves"),otherButton)) {
+    groovesOpen=!groovesOpen;
+  }
+  if (settings.pocketTermMode) toolbarSameLine(otherButton); // stock: new line
+  if (ImGui::Button(_("Compat Flags"),otherButton)) {
+    compatFlagsOpen=!compatFlagsOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("XYOsc"),otherButton)) {
+    xyOscOpen=!xyOscOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Meter"),otherButton)) {
+    volMeterOpen=!volMeterOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Memory"),otherButton)) {
+    memoryOpen=!memoryOpen;
+  }
+
+  if (settings.pocketTermMode) toolbarSameLine(otherButton); // stock: new line
+  if (ImGui::Button(_("CV"),otherButton)) {
+    cvOpen=!cvOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Presets"),otherButton)) {
+    userPresetsOpen=!userPresetsOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Backups"),otherButton)) {
+    backupsManagerOpen=!backupsManagerOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("PatManager"),otherButton)) {
+    patManagerOpen=!patManagerOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("CSPlayer"),otherButton)) {
+    csPlayerOpen=!csPlayerOpen;
+  }
+
+  ImGui::Separator();
+
+  ImGui::Button(_("Panic"),otherButton);
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Settings"),otherButton)) {
+    mobileMenuOpen=false;
+    settingsOpen=true;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Log"),otherButton)) {
+    logOpen=!logOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Debug"),otherButton)) {
+    debugOpen=!debugOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("About"),otherButton)) {
+    mobileMenuOpen=false;
+    mobileMenuPos=0.0f;
+    aboutOpen=true;
+  }
+  if (settings.pocketTermMode) toolbarSameLine(otherButton); // stock: new line
+  if (ImGui::Button(_("WelcPopup"),otherButton)) {
+    tutorial.protoWelcome=false;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("EffectList"),otherButton)) {
+    effectListOpen=!effectListOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("RefPlayer"),otherButton)) {
+    refPlayerOpen=!refPlayerOpen;
+  }
+  if (settings.pocketTermMode) toolbarSameLine(otherButton); // stock: new line
+  if (ImGui::Button(_("Tuner"),otherButton)) {
+    tunerOpen=!tunerOpen;
+  }
+  toolbarSameLine(otherButton);
+  if (ImGui::Button(_("Spectrum"),otherButton)) {
+    spectrumOpen=!spectrumOpen;
+  }
+  if (ImGui::Button(_("Switch to Desktop Mode"),wideButton)) {
+    toggleMobileUI(!mobileUI);
   }
 }

@@ -5881,6 +5881,18 @@ bool FurnaceGUI::loop() {
           curWindow=GUI_WINDOW_MIXER;
           MEASURE(mixer,drawMixer());
           break;
+        case GUI_SCENE_SONG:
+          if (settings.pocketTermMode) {
+            drawSongScene();
+            break;
+          }
+          // intentional fallthrough: stock shows the pattern behind the menu
+        case GUI_SCENE_OTHER:
+          if (settings.pocketTermMode) {
+            drawOtherScene();
+            break;
+          }
+          // intentional fallthrough: stock shows the pattern behind the menu
         default:
           patternOpen=true;
           curWindow=GUI_WINDOW_PATTERN;
