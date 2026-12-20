@@ -1697,6 +1697,10 @@ void FurnaceGUI::initSettings() {
           {_N("Split##ecl3"),3},
         }
       ),
+      SETTING_CHECKBOX(
+        _N("PocketTerm mode (small screen tweaks)"),
+        pocketTermMode
+      ).Tooltip(_("makes the mobile layout fit small handheld screens such as the PocketTerm35.")),
       SettingEntry::Radio(
         _N("Position of buttons in Orders:"),
         "orderButtonPos",&settings.orderButtonPos,{

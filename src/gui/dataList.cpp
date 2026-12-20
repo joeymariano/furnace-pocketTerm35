@@ -387,7 +387,10 @@ void FurnaceGUI::drawInsList(bool asChild) {
   }
   if (began) {
     if (settings.unifiedDataView) settings.horizontalDataView=0;
-    if (ImGui::Button(ICON_FA_PLUS "##InsAdd")) {
+    const ImVec2 toolbarButton=toolbarButtonSize();
+    ImGui::PushFont(NULL,mobileMenuFontSize());
+
+    if (ImGui::Button(ICON_FA_PLUS "##InsAdd",toolbarButton)) {
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:
@@ -412,8 +415,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
       displayInsTypeList=true;
       displayInsTypeListMakeInsSample=-1;
     }
-    ImGui::SameLine();
-    if (ImGui::Button(ICON_FA_FILES_O "##InsClone")) {
+    toolbarSameLine(toolbarButton);
+    if (ImGui::Button(ICON_FA_FILES_O "##InsClone",toolbarButton)) {
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:
@@ -433,8 +436,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (ImGui::IsItemHovered()) {
       ImGui::SetTooltip(_("Duplicate"));
     }
-    ImGui::SameLine();
-    if (ImGui::Button(ICON_FA_FOLDER_OPEN "##InsLoad")) {
+    toolbarSameLine(toolbarButton);
+    if (ImGui::Button(ICON_FA_FOLDER_OPEN "##InsLoad",toolbarButton)) {
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:
@@ -494,8 +497,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (ImGui::IsItemHovered()) {
       ImGui::SetTooltip(_("Open (insert; right-click to replace)"));
     }
-    ImGui::SameLine();
-    if (ImGui::Button(ICON_FA_FLOPPY_O "##InsSave")) {
+    toolbarSameLine(toolbarButton);
+    if (ImGui::Button(ICON_FA_FLOPPY_O "##InsSave",toolbarButton)) {
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:
@@ -558,9 +561,9 @@ void FurnaceGUI::drawInsList(bool asChild) {
       }
       ImGui::EndPopup();
     }
-    ImGui::SameLine();
+    toolbarSameLine(toolbarButton);
     pushToggleColors(insListDir);
-    if (ImGui::Button(ICON_FA_SITEMAP "##DirMode")) {
+    if (ImGui::Button(ICON_FA_SITEMAP "##DirMode",toolbarButton)) {
       doAction(GUI_ACTION_INS_LIST_DIR_VIEW);
     }
     popToggleColors();
@@ -568,8 +571,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
       ImGui::SetTooltip(_("Toggle folders/standard view"));
     }
     if (!insListDir) {
-      ImGui::SameLine();
-      if (ImGui::Button(ICON_FA_ARROW_UP "##InsUp")) {
+      toolbarSameLine(toolbarButton);
+      if (ImGui::Button(ICON_FA_ARROW_UP "##InsUp",toolbarButton)) {
         if (settings.unifiedDataView) {
           switch (lastAssetType) {
             case 0:
@@ -589,8 +592,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Move up"));
       }
-      ImGui::SameLine();
-      if (ImGui::Button(ICON_FA_ARROW_DOWN "##InsDown")) {
+      toolbarSameLine(toolbarButton);
+      if (ImGui::Button(ICON_FA_ARROW_DOWN "##InsDown",toolbarButton)) {
         if (settings.unifiedDataView) {
           switch (lastAssetType) {
             case 0:
@@ -611,8 +614,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
         ImGui::SetTooltip(_("Move down"));
       }
     } else {
-      ImGui::SameLine();
-      if (ImGui::Button(ICON_FA_FOLDER "##InsFolder")) {
+      toolbarSameLine(toolbarButton);
+      if (ImGui::Button(ICON_FA_FOLDER "##InsFolder",toolbarButton)) {
         folderString="";
       }
       if (ImGui::BeginPopupContextItem("NewInsFolder",ImGuiMouseButton_Left)) {
@@ -653,8 +656,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
       }
     }
     if (lastAssetType==2) {
-      ImGui::SameLine();
-      if (ImGui::Button(ICON_FA_VOLUME_UP "##PreviewSampleL")) {
+      toolbarSameLine(toolbarButton);
+      if (ImGui::Button(ICON_FA_VOLUME_UP "##PreviewSampleL",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_PREVIEW);
       }
       if (ImGui::IsItemHovered()) {
@@ -664,9 +667,9 @@ void FurnaceGUI::drawInsList(bool asChild) {
         doAction(GUI_ACTION_SAMPLE_LIST_STOP_PREVIEW);
       }
     }
-    ImGui::SameLine();
+    toolbarSameLine(toolbarButton);
     pushDestColor();
-    if (ImGui::Button(ICON_FA_TIMES "##InsDelete")) {
+    if (ImGui::Button(ICON_FA_TIMES "##InsDelete",toolbarButton)) {
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:
@@ -687,6 +690,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (ImGui::IsItemHovered()) {
       ImGui::SetTooltip(_("Delete"));
     }
+    ImGui::PopFont();
     ImGui::Separator();
     int availableRows=ImGui::GetContentRegionAvail().y/ImGui::GetFrameHeight();
     if (availableRows<1) availableRows=1;

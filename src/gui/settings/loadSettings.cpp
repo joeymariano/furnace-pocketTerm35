@@ -413,6 +413,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.unifiedDataView=conf.getBool("unifiedDataView",0);
     settings.macroLayout=conf.getInt("macroLayout",0);
     settings.controlLayout=conf.getInt("controlLayout",3);
+    settings.pocketTermMode=conf.getBool("pocketTermMode",0);
     settings.classicChipOptions=conf.getBool("classicChipOptions",0);
   }
 
@@ -913,6 +914,7 @@ void FurnaceGUI::writeConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     conf.set("unifiedDataView",settings.unifiedDataView);
     conf.set("macroLayout",settings.macroLayout);
     conf.set("controlLayout",settings.controlLayout);
+    conf.set("pocketTermMode",settings.pocketTermMode);
     conf.set("classicChipOptions",settings.classicChipOptions);
   }
 

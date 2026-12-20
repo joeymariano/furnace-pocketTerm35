@@ -1973,6 +1973,7 @@ class FurnaceGUI {
     bool insFocusesPattern;
     bool stepOnInsert;
     bool unifiedDataView;
+    bool pocketTermMode;
 #ifndef FLATPAK_WORKAROUNDS
     bool sysFileDialog;
 #endif
@@ -2225,6 +2226,7 @@ class FurnaceGUI {
       insFocusesPattern(true),
       stepOnInsert(false),
       unifiedDataView(false),
+      pocketTermMode(false),
 #ifndef FLATPAK_WORKAROUNDS
       sysFileDialog(true),
 #endif
@@ -3319,6 +3321,12 @@ class FurnaceGUI {
   void drawMobileControls();
   void drawMobileOrderSel();
   void drawEditControls();
+  float mobileMenuWidth();
+  int mobileMenuColumns();
+  float mobileMenuTabHeight();
+  float mobileMenuFontSize();
+  ImVec2 toolbarButtonSize();
+  void toolbarSameLine(const ImVec2& buttonSize);
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();
