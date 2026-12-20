@@ -898,6 +898,8 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
   } else {
     sty.PopupRounding=0.0f;
   }
+  // PocketTerm: pop-up corners match the buttons
+  if (settings.pocketTermMode) sty.PopupRounding=sty.FrameRounding;
   if (settings.roundedTabs) {
     sty.TabRounding=4.0f;
   } else {

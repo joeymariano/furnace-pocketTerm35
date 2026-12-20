@@ -147,6 +147,7 @@ option(SHOW_OPEN_ASSETS_MENU_ENTRY "Show option to open built-in assets director
 option(CONSOLE_SUBSYSTEM "Build Furnace with Console subsystem on Windows" OFF)
 option(FORCE_CODEVIEW "Force -gcodeview on MinGW GCC" OFF)
 option(FLATPAK_WORKAROUNDS "Enable Flatpak-specific workaround for system file picker" OFF)
+option(POCKETTERM "Start with settings for the Waveshare PocketTerm35 handheld (PocketTerm mode, mobile UI, full screen, bigger pattern font)" OFF)
 option(NO_INTRO "Disable intro animation entirely" OFF)
 option(ORIG_NDS_CORE "Use original NDS emulation core (no acquireDirect)" OFF)
 if (APPLE)
@@ -174,6 +175,10 @@ endif()
 
 if (FLATPAK_WORKAROUNDS)
   list(APPEND DEPENDENCIES_DEFINES "FLATPAK_WORKAROUNDS")
+endif()
+
+if (POCKETTERM)
+  list(APPEND DEPENDENCIES_DEFINES "POCKETTERM")
 endif()
 
 set(DEPENDENCIES_COMPILE_OPTIONS "")

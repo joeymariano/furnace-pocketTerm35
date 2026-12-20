@@ -251,6 +251,8 @@ void FurnaceGUI::drawMobileControls() {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,mobileEditButtonSize.x);
     if (ImGui::Begin("MobileEdit",NULL,ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoDecoration)) {
+      ImGui::PushFont(NULL,mobileEditFontSize());
+      ImVec2 pencilSize=mobileEditButtonSize;
       bool mobileEditWas=mobileEdit;
       if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) && mobileEdit) {
         mobileEdit=false;
@@ -304,11 +306,18 @@ void FurnaceGUI::drawMobileControls() {
           buttonDir=mobileButtonAngles[buttonLayout][curButtonPos];
           buttonDist=mobileButtonDistances[buttonLayout][curButtonPos]*mobileEditButtonSize.x*1.6f;
 
-          ImGui::SetCursorPos(ImVec2(
+          ImVec2 buttonPos=ImVec2(
             (mobileEditButtonPos.x*canvasW)+cos(buttonDir*2.0*M_PI)*buttonDist*buttonMirrorX*anim,
             (mobileEditButtonPos.y*canvasH)+sin(buttonDir*2.0*M_PI)*buttonDist*buttonMirrorY*anim
-          ));
-          if (ImGui::Button(_(mobileButtonLabels[i+mobileEditPage*8]),mobileEditButtonSize)) {
+          );
+          ImVec2 buttonSize=mobileEditButtonSize;
+          mobileEditGridPlace(mobileEditGridCell(i),anim,buttonPos,buttonSize);
+          ImGui::SetCursorPos(buttonPos);
+          const char* buttonLabel=_(mobileButtonLabels[i+mobileEditPage*8]);
+          ImGui::PushFont(NULL,mobileEditLabelFontSize(buttonLabel,buttonSize));
+          bool buttonPressed=ImGui::Button(buttonLabel,buttonSize);
+          ImGui::PopFont();
+          if (buttonPressed) {
             if (mobileButtonActions[i+mobileEditPage*8]) {
               doAction(mobileButtonActions[i+mobileEditPage*8]);
             }
@@ -320,13 +329,16 @@ void FurnaceGUI::drawMobileControls() {
           curButtonPos++;
         }
 
-        ImGui::SetCursorPos(ImVec2(mobileEditButtonPos.x*canvasW,mobileEditButtonPos.y*canvasH));
+        ImVec2 pencilPos=ImVec2(mobileEditButtonPos.x*canvasW,mobileEditButtonPos.y*canvasH);
+        mobileEditGridPlace(mobileEditPencilCell,mobileEditAnim,pencilPos,pencilSize);
+        ImGui::SetCursorPos(pencilPos);
       } else {
         float avail=portrait?ImGui::GetContentRegionAvail().y:ImGui::GetContentRegionAvail().x;
         mobileEditButtonSize=ImVec2(avail,avail);
+        pencilSize=mobileEditButtonSize;
       }
 
-      if (ImGui::Button(ICON_FA_PENCIL "##Edit",mobileEditButtonSize)) {
+      if (ImGui::Button(ICON_FA_PENCIL "##Edit",pencilSize)) {
         // click
         if (mobileEditWas) {
           if (++mobileEditPage>3) mobileEditPage=0;
@@ -338,6 +350,7 @@ void FurnaceGUI::drawMobileControls() {
       if (ImGui::IsItemClicked() && !mobileEdit && mobileMenuPos<=0.0) {
         dragMobileEditButton=true;
       }
+      ImGui::PopFont();
     }
     ImGui::End();
     ImGui::PopStyleVar(2);
@@ -347,7 +360,7 @@ void FurnaceGUI::drawMobileControls() {
   ImGui::SetNextWindowSize(portrait?ImVec2(canvasW,0.16*canvasW):ImVec2(0.16*canvasH,canvasH));
   if (ImGui::Begin("Mobile Controls",NULL,ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|globalWinFlags,_("Mobile Controls"))) {
     float avail=portrait?ImGui::GetContentRegionAvail().y:ImGui::GetContentRegionAvail().x;
-    ImVec2 buttonSize=ImVec2(avail,avail);
+    ImVec2 buttonSize=mobileControlsButtonSize(avail);
     const char* mobButtonName=ICON_FA_CHEVRON_RIGHT "##MobileMenu";
     if (portrait) mobButtonName=ICON_FA_CHEVRON_UP "##MobileMenu";
     if (mobileMenuOpen) {
@@ -421,7 +434,7 @@ void FurnaceGUI::drawMobileControls() {
   ImGui::SetNextWindowPos(portrait?ImVec2(0.0f,((1.0-mobileMenuPos*0.65)*canvasH)):ImVec2(mobileMenuWidth()*(mobileMenuPos-1.0),0.0f));
   ImGui::SetNextWindowSize(portrait?ImVec2(canvasW,0.65*canvasH):ImVec2(mobileMenuWidth(),canvasH));
   if (ImGui::Begin("Mobile Menu",NULL,ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|globalWinFlags,_("Mobile Menu"))) {
-    ImGui::PushFont(NULL,mobileMenuFontSize());
+    ImGui::PushFont(NULL,pocketTermFontSize());
     const int sceneColumns=mobileMenuColumns();
     if (ImGui::BeginTable("SceneSel",sceneColumns)) {
       for (int i=0; i<sceneColumns; i++) {
@@ -434,43 +447,43 @@ void FurnaceGUI::drawMobileControls() {
       buttonSize.y=mobileMenuTabHeight();
 
       if (ImGui::Button(_("Pattern"),buttonSize)) {
-        mobScene=GUI_SCENE_PATTERN;
+        selectMobileScene(GUI_SCENE_PATTERN);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Orders"),buttonSize)) {
-        mobScene=GUI_SCENE_ORDERS;
+        selectMobileScene(GUI_SCENE_ORDERS);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Ins"),buttonSize)) {
-        mobScene=GUI_SCENE_INSTRUMENT;
+        selectMobileScene(GUI_SCENE_INSTRUMENT);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Wave"),buttonSize)) {
-        mobScene=GUI_SCENE_WAVETABLE;
+        selectMobileScene(GUI_SCENE_WAVETABLE);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Sample"),buttonSize)) {
-        mobScene=GUI_SCENE_SAMPLE;
+        selectMobileScene(GUI_SCENE_SAMPLE);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Song"),buttonSize)) {
-        mobScene=GUI_SCENE_SONG;
+        selectMobileScene(GUI_SCENE_SONG);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Channels"),buttonSize)) {
-        mobScene=GUI_SCENE_CHANNELS;
+        selectMobileScene(GUI_SCENE_CHANNELS);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Chips"),buttonSize)) {
-        mobScene=GUI_SCENE_CHIPS;
+        selectMobileScene(GUI_SCENE_CHIPS);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Mixer"),buttonSize)) {
-        mobScene=GUI_SCENE_MIXER;
+        selectMobileScene(GUI_SCENE_MIXER);
       }
       ImGui::TableNextColumn();
       if (ImGui::Button(_("Other"),buttonSize)) {
-        mobScene=GUI_SCENE_OTHER;
+        selectMobileScene(GUI_SCENE_OTHER);
       }
       ImGui::EndTable();
     }

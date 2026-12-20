@@ -1176,6 +1176,9 @@ void FurnaceGUI::drawFMPreview(const ImVec2& size) {
 #define CENTER_TEXT_20(text) \
   ImGui::SetCursorPosX(ImGui::GetCursorPosX()+0.5*(20.0f*dpiScale-ImGui::CalcTextSize(text).x));
 
+#define CENTER_TEXT_OVER(text,width) \
+  ImGui::SetCursorPosX(ImGui::GetCursorPosX()+0.5*((width)-ImGui::CalcTextSize(text).x));
+
 #define TOOLTIP_TEXT(text) \
   if (ImGui::IsItemHovered()) { \
     ImGui::SetTooltip("%s", text); \
@@ -2459,25 +2462,20 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
           bool susOn=op.sus; // yawn
           unsigned char ssgEnv=op.ssgEnv&7;
 
-          ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,oldPadding);
-          if (ImGui::BeginTable("opParams",4,ImGuiTableFlags_BordersInnerV)) {
-            ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
-            ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
-            ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
-            ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
+          // PocketTerm mode: the envelope sliders (AR, DR, SL, D2R, RR) get a
+          // full-width row of their own, and SSG-EG/params, the envelope graph
+          // and TL share the row below. Stock: all four side by side.
+          const bool envSlidersOwnRow=settings.pocketTermMode;
+          float envSliderWidth=20.0f*dpiScale;
+          float envSliderHeight=sliderHeight;
+          if (envSlidersOwnRow) {
+            envSliderHeight=sliderHeight*0.75f; // shorter, since they now have a row to themselves
+            // with bigger text the SSG-EG picture can run out of room: keep it visible
+            waveHeight=MAX(waveHeight,ImGui::GetFrameHeight()*1.5f);
+          }
 
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            float textY=ImGui::GetCursorPosY();
-            if (ins->type==DIV_INS_ESFM) {
-              CENTER_TEXT_20(ESFM_SHORT_NAME(ESFM_DELAY));
-              ImGui::TextUnformatted(ESFM_SHORT_NAME(ESFM_DELAY));
-              TOOLTIP_TEXT(ESFM_LONG_NAME(ESFM_DELAY));
-            } else {
-              CENTER_TEXT_20(FM_SHORT_NAME(FM_AR));
-              ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
-              TOOLTIP_TEXT(FM_NAME(FM_AR));
-            }
+          // headers of the SSG-EG/waveform, envelope and TL columns
+          auto drawOpColumnHeaders=[&]() {
             ImGui::TableNextColumn();
             if (ins->type==DIV_INS_FM) {
               ImGui::Text(_("SSG-EG"));
@@ -2487,31 +2485,65 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
             ImGui::TableNextColumn();
             ImGui::Text(_("Envelope"));
             ImGui::TableNextColumn();
+          };
+
+          ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,oldPadding);
+          if (ImGui::BeginTable(envSlidersOwnRow?"opEnvSliders":"opParams",envSlidersOwnRow?1:4,ImGuiTableFlags_BordersInnerV)) {
+            if (envSlidersOwnRow) {
+              ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch);
+            } else {
+              ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
+              ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
+              ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
+              ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
+            }
+
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            float textY=ImGui::GetCursorPosY();
+            if (envSlidersOwnRow) {
+              // spread the sliders across the whole row: AR, DR, SL, RR,
+              // plus D2R on OPN/OPM/OPZ and delay on ESFM
+              int sliderCount=4;
+              if (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPZ || ins->type==DIV_INS_OPM) sliderCount++;
+              if (ins->type==DIV_INS_ESFM) sliderCount++;
+              envSliderWidth=rowItemWidth(sliderCount);
+            }
+            if (ins->type==DIV_INS_ESFM) {
+              CENTER_TEXT_OVER(ESFM_SHORT_NAME(ESFM_DELAY),envSliderWidth);
+              ImGui::TextUnformatted(ESFM_SHORT_NAME(ESFM_DELAY));
+              TOOLTIP_TEXT(ESFM_LONG_NAME(ESFM_DELAY));
+            } else {
+              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_AR),envSliderWidth);
+              ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
+              TOOLTIP_TEXT(FM_NAME(FM_AR));
+            }
+            if (!envSlidersOwnRow) drawOpColumnHeaders();
 
             // A/D/S/R
             ImGui::TableNextColumn();
 
             if (ins->type==DIV_INS_ESFM) {
               opE.delay&=7;
-              P(CWVSliderScalar("##DELAY",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&opE.delay,&_ZERO,&_SEVEN)); rightClickable
+              P(CWVSliderScalar("##DELAY",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&opE.delay,&_ZERO,&_SEVEN)); rightClickable
               ImGui::SameLine();
             }
 
             op.ar&=maxArDr;
             float textX_AR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##AR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.ar,&maxArDr,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##AR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.ar,&maxArDr,&_ZERO)); rightClickable
 
             ImGui::SameLine();
             op.dr&=maxArDr;
             float textX_DR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##DR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.dr,&maxArDr,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##DR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.dr,&maxArDr,&_ZERO)); rightClickable
 
             float textX_SL=0.0f;
             if (settings.susPosition==0) {
               ImGui::SameLine();
               op.sl&=15;
               textX_SL=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##SL",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##SL",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
             }
 
             float textX_D2R=0.0f;
@@ -2519,19 +2551,19 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
               ImGui::SameLine();
               op.d2r&=31;
               textX_D2R=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##D2R",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.d2r,&_THIRTY_ONE,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##D2R",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.d2r,&_THIRTY_ONE,&_ZERO)); rightClickable
             }
 
             ImGui::SameLine();
             op.rr&=15;
             float textX_RR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##RR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.rr,&_FIFTEEN,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##RR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.rr,&_FIFTEEN,&_ZERO)); rightClickable
 
             if (settings.susPosition>0) {
               ImGui::SameLine();
               op.sl&=15;
               textX_SL=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##SL",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##SL",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
             }
 
             ImVec2 prevCurPos=ImGui::GetCursorPos();
@@ -2539,35 +2571,49 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
             // labels
             if (ins->type==DIV_INS_ESFM) {
               ImGui::SetCursorPos(ImVec2(textX_AR,textY));
-              CENTER_TEXT_20(FM_SHORT_NAME(FM_AR));
+              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_AR),envSliderWidth);
               ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
               TOOLTIP_TEXT(FM_NAME(FM_AR));
             }
 
             ImGui::SetCursorPos(ImVec2(textX_DR,textY));
-            CENTER_TEXT_20(FM_SHORT_NAME(FM_DR));
+            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_DR),envSliderWidth);
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_DR));
             TOOLTIP_TEXT(FM_NAME(FM_DR));
 
             ImGui::SetCursorPos(ImVec2(textX_SL,textY));
-            CENTER_TEXT_20(FM_SHORT_NAME(FM_SL));
+            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_SL),envSliderWidth);
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_SL));
             TOOLTIP_TEXT(FM_NAME(FM_SL));
 
             ImGui::SetCursorPos(ImVec2(textX_RR,textY));
-            CENTER_TEXT_20(FM_SHORT_NAME(FM_RR));
+            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_RR),envSliderWidth);
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_RR));
             TOOLTIP_TEXT(FM_NAME(FM_RR));
 
             if (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPZ || ins->type==DIV_INS_OPM) {
               ImGui::SetCursorPos(ImVec2(textX_D2R,textY));
-              CENTER_TEXT_20(FM_SHORT_NAME(FM_D2R));
+              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_D2R),envSliderWidth);
               ImGui::TextUnformatted(FM_SHORT_NAME(FM_D2R));
               TOOLTIP_TEXT(FM_NAME(FM_D2R));
             }
 
             ImGui::SetCursorPos(prevCurPos);
             ImGui::Dummy(ImVec2(0,0));
+
+            if (envSlidersOwnRow) {
+              // second row: SSG-EG/params, envelope graph and TL.
+              // (BeginTable only fails when the window is hidden, and then
+              // the table above would have failed too.)
+              ImGui::EndTable();
+              ImGui::BeginTable("opParams",3,ImGuiTableFlags_BordersInnerV);
+              ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
+              ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
+              ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
+              ImGui::TableNextRow();
+              drawOpColumnHeaders();
+              textY=ImGui::GetCursorPosY(); // TL's label sits in this header row
+            }
             
             ImGui::TableNextColumn();
             switch (ins->type) {

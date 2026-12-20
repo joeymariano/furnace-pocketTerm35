@@ -47,6 +47,10 @@ echo "==> building on $PT_HOST (make -j$PT_JOBS)"
 ssh "$PT_HOST" bash -s -- "$PT_DIR" "$PT_JOBS" "$CLEAN" <<'EOF'
 set -euo pipefail
 DIR="$HOME/$1"; JOBS="$2"; CLEAN="$3"
+# quit Furnace first: Joey prefers seeing it close as the sign a build started.
+# wait for it to exit, since it saves its settings on the way out
+pkill -x furnace 2>/dev/null || true
+while pgrep -x furnace >/dev/null; do sleep 0.5; done
 [ "$CLEAN" = 1 ] && rm -rf "$DIR/build" && mkdir -p "$DIR/build"
 LAUNCHER=()
 command -v ccache >/dev/null && LAUNCHER=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
@@ -57,6 +61,7 @@ cmake -S "$DIR/src" -B "$DIR/build" \
   -DSYSTEM_SDL2=ON \
   -DUSE_GLES=ON \
   -DWITH_RENDER_OPENGL1=OFF \
+  -DPOCKETTERM=ON \
   "${LAUNCHER[@]+"${LAUNCHER[@]}"}" >/dev/null
 make -C "$DIR/build" -j"$JOBS" furnace
 EOF

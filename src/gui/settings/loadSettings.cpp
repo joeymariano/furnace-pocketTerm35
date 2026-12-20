@@ -305,7 +305,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.headFontSize2=conf.getInt("headFontSize2",20);
     settings.headFontSize3=conf.getInt("headFontSize3",16);
     settings.headFontSize4=conf.getInt("headFontSize4",13);
-    settings.patFontSize=conf.getInt("patFontSize",GUI_FONT_SIZE_DEFAULT);
+    settings.patFontSize=conf.getInt("patFontSize",GUI_PAT_FONT_SIZE_DEFAULT);
     settings.iconSize=conf.getInt("iconSize",GUI_ICON_SIZE_DEFAULT);
 
     settings.mainFont=conf.getInt("mainFont",GUI_MAIN_FONT_DEFAULT);
@@ -398,7 +398,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.centerPattern=conf.getBool("centerPattern",0);
     settings.ordersCursor=conf.getBool("ordersCursor",1);
     settings.oneDigitEffects=conf.getBool("oneDigitEffects",0);
-    settings.orderButtonPos=conf.getInt("orderButtonPos",2);
+    settings.orderButtonPos=conf.getInt("orderButtonPos",GUI_ORDER_BUTTON_POS_DEFAULT);
     settings.memUsageUnit=conf.getInt("memUsageUnit",1);
     settings.capitalMenuBar=conf.getBool("capitalMenuBar",0);
     settings.insIconsStyle=conf.getInt("insIconsStyle",1);
@@ -413,7 +413,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.unifiedDataView=conf.getBool("unifiedDataView",0);
     settings.macroLayout=conf.getInt("macroLayout",0);
     settings.controlLayout=conf.getInt("controlLayout",3);
-    settings.pocketTermMode=conf.getBool("pocketTermMode",0);
+    settings.pocketTermMode=conf.getBool("pocketTermMode",GUI_POCKETTERM_MODE_DEFAULT);
     settings.classicChipOptions=conf.getBool("classicChipOptions",0);
   }
 

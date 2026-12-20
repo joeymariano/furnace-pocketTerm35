@@ -23,15 +23,19 @@
 
 #include "gui.h"
 
+// Width of the strip of play controls on the left (landscape).
+// Matches the "Mobile Controls" window size in editControls.cpp.
+static float controlsStripWidth(float canvasH) {
+  return 0.16f*canvasH;
+}
+
 // How wide the slide-out mobile menu is in landscape, in pixels.
 // This is also how far the pattern view slides right when the menu opens.
 float FurnaceGUI::mobileMenuWidth() {
   if (settings.pocketTermMode) {
     // fill everything except the strip of play controls, so the menu's
     // buttons and labels aren't cut off on a narrow screen.
-    // 0.16*canvasH matches the "Mobile Controls" width in editControls.cpp.
-    const float controlsStripWidth=0.16f*canvasH;
-    return canvasW-controlsStripWidth;
+    return canvasW-controlsStripWidth(canvasH);
   }
 
   // stock Furnace: half the screen
@@ -42,7 +46,7 @@ float FurnaceGUI::mobileMenuWidth() {
 // tabs and the toolbar below them, so the two line up as one grid.
 int FurnaceGUI::mobileMenuColumns() {
   if (settings.pocketTermMode) {
-    return 3;
+    return 4;
   }
 
   // stock Furnace: 5 scene tabs per row
@@ -54,7 +58,7 @@ int FurnaceGUI::mobileMenuColumns() {
 // tabs stay finger-sized at any resolution.
 float FurnaceGUI::mobileMenuTabHeight() {
   if (settings.pocketTermMode) {
-    const float shareOfScreenHeight=0.11f; // about 53px on a 480px screen
+    const float shareOfScreenHeight=0.1f; // about 48px on a 480px screen
     return shareOfScreenHeight*canvasH;
   }
 
@@ -62,19 +66,27 @@ float FurnaceGUI::mobileMenuTabHeight() {
   return 30.0f*dpiScale;
 }
 
-// Text size for the mobile menu's buttons, in pixels. 0 means "keep the
-// current size", which leaves stock Furnace untouched.
-// Use it as ImGui::PushFont(NULL,mobileMenuFontSize()).
-float FurnaceGUI::mobileMenuFontSize() {
+// Text size for PocketTerm screens (mobile menu, instrument editor), in
+// pixels. 0 means "keep the current size", which leaves stock Furnace
+// untouched. Use it as ImGui::PushFont(NULL,pocketTermFontSize()).
+float FurnaceGUI::pocketTermFontSize() {
   if (settings.pocketTermMode) {
-    // a third bigger than the pattern editor's 20px (patFontSize=20),
-    // since the menu buttons have room to spare
-    const float patternFontSize=20.0f;
-    const float menuFontSize=patternFontSize*4.0f/3.0f; // about 27px
-    return menuFontSize*dpiScale;
+    // big enough to read at arm's length on a 3.5" screen, while
+    // "Channels" still fits a 4-per-row button with room to spare
+    const float fontSize=26.0f;
+    return fontSize*dpiScale;
   }
 
   return 0.0f;
+}
+
+// Width of each of "itemCount" items placed side by side so that together
+// with the gaps between them they fill the rest of the current row.
+float FurnaceGUI::rowItemWidth(int itemCount) {
+  if (itemCount<1) itemCount=1;
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  const float rowWidth=ImGui::GetContentRegionAvail().x;
+  return (rowWidth-gap*(itemCount-1))/itemCount;
 }
 
 // Size for each toolbar button in the mobile menu. In PocketTerm mode
@@ -86,12 +98,7 @@ ImVec2 FurnaceGUI::toolbarButtonSize() {
     return ImVec2(0.0f,0.0f);
   }
 
-  const int columns=mobileMenuColumns();
-  const float gap=ImGui::GetStyle().ItemSpacing.x;
-  const float rowWidth=ImGui::GetContentRegionAvail().x;
-  const float buttonWidth=(rowWidth-gap*(columns-1))/columns;
-
-  return ImVec2(buttonWidth,mobileMenuTabHeight());
+  return ImVec2(rowItemWidth(mobileMenuColumns()),mobileMenuTabHeight());
 }
 
 // Use between toolbar buttons instead of ImGui::SameLine().
@@ -112,4 +119,193 @@ void FurnaceGUI::toolbarSameLine(const ImVec2& buttonSize) {
   if (nextButtonRight<=rightEdge+0.5f) {
     ImGui::SameLine();
   }
+}
+
+// Called when a scene tab (Pattern, Orders, Ins...) in the mobile menu is
+// tapped. In PocketTerm mode the menu then slides shut so the chosen
+// screen is visible right away.
+// Song and Other have no screen of their own: their controls live inside
+// the menu, so the menu stays open for those.
+void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
+  mobScene=scene;
+
+  if (!settings.pocketTermMode) return;
+
+  const bool sceneLivesInMenu=(scene==GUI_SCENE_SONG || scene==GUI_SCENE_OTHER);
+  if (!sceneLivesInMenu) {
+    mobileMenuOpen=false;
+  }
+}
+
+// --- floating pencil (mobile edit) buttons ---------------------------------
+//
+// Stock Furnace fans the 8 edit buttons out in a ring around the pencil.
+// In PocketTerm mode they fly out into a 3x3 grid instead, covering the
+// middle 3/4 of the screen to the right of the play controls strip, with
+// the pencil in the middle cell. Every button is a circle
+// as big as its cell allows, and no button can end up past the screen
+// edge:
+//
+//   0 1 2
+//   3 4 5    (4 = pencil)
+//   6 7 8
+
+const int mobileEditGridSide=3;
+const float mobileEditGridShareOfScreen=0.75f; // grid width and height vs. the screen's
+
+// Text size for the edit buttons' labels. 0 means "keep the current size".
+float FurnaceGUI::mobileEditFontSize() {
+  if (settings.pocketTermMode) {
+    const float labelGrowth=1.75f; // labels about 3/4 bigger than normal text
+    return settings.mainFontSize*labelGrowth*dpiScale;
+  }
+
+  return 0.0f;
+}
+
+// Text size for one edit button's label, shrunk only if the label at
+// mobileEditFontSize() would not fit inside its circle with some padding
+// (e.g. "interpolate"). 0 means "keep the current size".
+float FurnaceGUI::mobileEditLabelFontSize(const char* label, const ImVec2& buttonSize) {
+  if (!settings.pocketTermMode) return 0.0f;
+
+  // the label's box fits the circle when its corners are inside it
+  const ImVec2 textSize=ImGui::CalcTextSize(label);
+  const float halfDiagonal=sqrtf(textSize.x*textSize.x+textSize.y*textSize.y)*0.5f;
+  const float padding=0.85f; // keep the text off the circle's edge
+  const float roomInCircle=buttonSize.x*0.5f*padding;
+
+  if (halfDiagonal<=roomInCircle) return 0.0f;
+  return ImGui::GetFontSize()*roomInCircle/halfDiagonal;
+}
+
+// Grid cell (0-8) for edit button 0-7: fill the cells around the pencil.
+int FurnaceGUI::mobileEditGridCell(int buttonIndex) {
+  if (buttonIndex<mobileEditPencilCell) return buttonIndex;
+  return buttonIndex+1;
+}
+
+// Moves a button toward its grid cell. "anim" runs from 0 (still at the
+// pencil) to 1 (in its cell). Leaves pos/size untouched outside
+// PocketTerm mode, so the stock ring layout is used.
+void FurnaceGUI::mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& size) {
+  if (!settings.pocketTermMode) return;
+
+  // the grid area: 3/4 of the space right of the play controls strip,
+  // centered in that space, so the strip stays visible
+  const float stripWidth=controlsStripWidth(canvasH);
+  const ImVec2 space(canvasW-stripWidth,canvasH);
+  const ImVec2 gridSize(space.x*mobileEditGridShareOfScreen,space.y*mobileEditGridShareOfScreen);
+  const ImVec2 gridOrigin(
+    stripWidth+(space.x-gridSize.x)*0.5f,
+    (space.y-gridSize.y)*0.5f
+  );
+
+  // cell size: the grid area split into 3x3, with a gap between cells
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  const ImVec2 cellSize(
+    (gridSize.x-gap*(mobileEditGridSide-1))/mobileEditGridSide,
+    (gridSize.y-gap*(mobileEditGridSide-1))/mobileEditGridSide
+  );
+
+  const int column=cell%mobileEditGridSide;
+  const int row=cell/mobileEditGridSide;
+  ImVec2 targetPos(
+    gridOrigin.x+column*(cellSize.x+gap),
+    gridOrigin.y+row*(cellSize.y+gap)
+  );
+
+  // a square as big as the cell allows, centered in it: round once drawn
+  const float side=MIN(cellSize.x,cellSize.y);
+  targetPos.x+=(cellSize.x-side)*0.5f;
+  targetPos.y+=(cellSize.y-side)*0.5f;
+  const ImVec2 targetSize(side,side);
+
+  // the stock animation curve overshoots a little before settling;
+  // stop at the cell instead, so no button ever goes past the screen edge
+  anim=MIN(anim,1.0f);
+
+  // fly out from where the pencil rests
+  const ImVec2 startPos(mobileEditButtonPos.x*canvasW,mobileEditButtonPos.y*canvasH);
+  const ImVec2 startSize=mobileEditButtonSize;
+
+  pos=ImVec2(
+    startPos.x+(targetPos.x-startPos.x)*anim,
+    startPos.y+(targetPos.y-startPos.y)*anim
+  );
+  size=ImVec2(
+    startSize.x+(targetSize.x-startSize.x)*anim,
+    startSize.y+(targetSize.y-startSize.y)*anim
+  );
+}
+
+// Size of each button in the play controls strip on the left (the menu
+// button plus play, stop, step, repeat, edit, metronome). Stock: squares
+// as wide as the strip, which leaves a gap at the bottom of a short
+// screen. PocketTerm mode (landscape): buttons stretch taller so the
+// whole strip is filled, top to bottom.
+ImVec2 FurnaceGUI::mobileControlsButtonSize(float stripWidth) {
+  const ImVec2 square(stripWidth,stripWidth);
+  if (!settings.pocketTermMode || portrait) return square;
+
+  // 7 buttons plus the separator under the menu button: 8 items, so 7
+  // gaps between them, and the separator line itself is 1px tall
+  const int buttonCount=7;
+  const int gapCount=7;
+  const float separatorHeight=1.0f;
+
+  const float gap=ImGui::GetStyle().ItemSpacing.y;
+  const float stripHeight=ImGui::GetContentRegionAvail().y;
+  const float buttonHeight=(stripHeight-gap*gapCount-separatorHeight)/buttonCount;
+
+  return ImVec2(stripWidth,buttonHeight);
+}
+
+// Big text: twice the normal size in PocketTerm mode, for prompts that
+// should be easy to read and tap, such as the "no instrument selected -
+// Open or Create New" screens and the instrument type list that "Create
+// New" pops up. Wrap the content in pushBigTextFont()/popBigTextFont().
+// Stock Furnace keeps its usual size.
+void FurnaceGUI::pushBigTextFont() {
+  float fontSize=0.0f; // 0 means "keep the current size"
+  if (settings.pocketTermMode) {
+    const float growth=2.0f;
+    fontSize=settings.mainFontSize*growth*dpiScale;
+  }
+  ImGui::PushFont(NULL,fontSize);
+}
+
+void FurnaceGUI::popBigTextFont() {
+  ImGui::PopFont();
+}
+
+// --- pop-ups opened from a button --------------------------------------
+//
+// Stock Furnace opens some pop-ups (like the instrument type list) wherever
+// the mouse is. On a touch screen that lands them under your finger, off
+// to one side. In PocketTerm mode they open centered just below the button
+// that was tapped instead.
+
+// Call right after the button that opens the pop-up was pressed.
+void FurnaceGUI::rememberPopupAnchor() {
+  popupAnchorMin=ImGui::GetItemRectMin();
+  popupAnchorMax=ImGui::GetItemRectMax();
+}
+
+// Call right before ImGui::BeginPopup().
+void FurnaceGUI::placeNextPopupUnderAnchor() {
+  if (!settings.pocketTermMode) return;
+
+  // nothing remembered yet (e.g. opened with a keyboard shortcut):
+  // let Furnace place it as usual
+  const bool haveAnchor=(popupAnchorMax.x>0.0f || popupAnchorMax.y>0.0f);
+  if (!haveAnchor) return;
+
+  const float gap=ImGui::GetStyle().ItemSpacing.y;
+  const ImVec2 belowButtonCenter(
+    (popupAnchorMin.x+popupAnchorMax.x)*0.5f,
+    popupAnchorMax.y+gap
+  );
+  // pivot (0.5,0): the pop-up's top center sits at that point
+  ImGui::SetNextWindowPos(belowButtonCenter,ImGuiCond_Always,ImVec2(0.5f,0.0f));
 }

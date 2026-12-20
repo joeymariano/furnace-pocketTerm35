@@ -509,6 +509,7 @@ void FurnaceGUI::drawSampleEdit() {
   }
   if (ImGui::Begin("Sample Editor",&sampleEditOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Sample Editor"))) {
     if (curSample<0||curSample>=(int)e->song.sample.size()) {
+      pushBigTextFont();
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*2.0f)*0.5f);
       CENTER_TEXT(_("no sample selected"));
       ImGui::Text(_("no sample selected"));
@@ -546,6 +547,7 @@ void FurnaceGUI::drawSampleEdit() {
         ImGui::TableNextColumn();
         ImGui::EndTable();
       }
+      popBigTextFont();
     } else {
       DivSample* sample=e->song.sample[curSample];
       String sampleType=_("Invalid");

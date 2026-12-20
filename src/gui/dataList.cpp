@@ -388,9 +388,10 @@ void FurnaceGUI::drawInsList(bool asChild) {
   if (began) {
     if (settings.unifiedDataView) settings.horizontalDataView=0;
     const ImVec2 toolbarButton=toolbarButtonSize();
-    ImGui::PushFont(NULL,mobileMenuFontSize());
+    ImGui::PushFont(NULL,pocketTermFontSize());
 
     if (ImGui::Button(ICON_FA_PLUS "##InsAdd",toolbarButton)) {
+      rememberPopupAnchor();
       if (settings.unifiedDataView) {
         switch (lastAssetType) {
           case 0:

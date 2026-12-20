@@ -62,11 +62,7 @@
 #define BACKUPS_DIR "/backups"
 #endif
 
-#ifdef IS_MOBILE
-#define MOBILE_UI_DEFAULT true
-#else
-#define MOBILE_UI_DEFAULT false
-#endif
+#define MOBILE_UI_DEFAULT GUI_MOBILE_UI_DEFAULT
 
 #include "actionUtil.h"
 
@@ -7503,7 +7499,9 @@ bool FurnaceGUI::loop() {
 
     warnIsOpen=ImGui::IsPopupOpen(_("Warning"));
 
+    placeNextPopupUnderAnchor();
     if (ImGui::BeginPopup("InsTypeList",ImGuiWindowFlags_NoMove|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoSavedSettings)) {
+      pushBigTextFont();
       char temp[1024];
       if (displayInsTypeListMakeInsSample==-2) {
         ImGui::Text(_("Drum kit mode:"));
@@ -7593,6 +7591,7 @@ bool FurnaceGUI::loop() {
           }
         }
       }
+      popBigTextFont();
       ImGui::EndPopup();
     }
 
@@ -9293,7 +9292,7 @@ void FurnaceGUI::syncState() {
 #ifdef IS_MOBILE
   fullScreen=true;
 #else
-  fullScreen=e->getConfBool("fullScreen",false);
+  fullScreen=e->getConfBool("fullScreen",GUI_FULLSCREEN_DEFAULT);
 #endif
   mobileUI=e->getConfBool("mobileUI",MOBILE_UI_DEFAULT);
   edit=e->getConfBool("edit",false);

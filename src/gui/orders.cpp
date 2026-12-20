@@ -122,7 +122,14 @@ void FurnaceGUI::drawOrderButtons() {
     buttonColumns++;
   }
 
-  if (ImGui::Button(ICON_FA_PLUS)) { handleUnimportant
+  // PocketTerm mode with buttons on top: big buttons on the same grid as
+  // the mobile menu (4 per row). Stock: ImGui's default size.
+  const bool bigButtons=(settings.pocketTermMode && settings.orderButtonPos==0);
+  const ImVec2 buttonSize=bigButtons?toolbarButtonSize():ImVec2(0.0f,0.0f);
+  if (bigButtons) buttonColumns=mobileMenuColumns();
+  ImGui::PushFont(NULL,bigButtons?pocketTermFontSize():0.0f);
+
+  if (ImGui::Button(ICON_FA_PLUS,buttonSize)) { handleUnimportant
     // add order row (new)
     doAction(GUI_ACTION_ORDERS_ADD);
   }
@@ -132,7 +139,7 @@ void FurnaceGUI::drawOrderButtons() {
   NEXT_BUTTON;
 
   pushDestColor();
-  if (ImGui::Button(ICON_FA_MINUS)) { handleUnimportant
+  if (ImGui::Button(ICON_FA_MINUS,buttonSize)) { handleUnimportant
     // remove this order row
     doAction(GUI_ACTION_ORDERS_REMOVE);
   }
@@ -142,7 +149,7 @@ void FurnaceGUI::drawOrderButtons() {
   } 
   NEXT_BUTTON;
 
-  if (ImGui::Button(ICON_FA_FILES_O)) { handleUnimportant
+  if (ImGui::Button(ICON_FA_FILES_O,buttonSize)) { handleUnimportant
     // duplicate order row
     doAction(GUI_ACTION_ORDERS_DUPLICATE);
   }
@@ -158,7 +165,7 @@ void FurnaceGUI::drawOrderButtons() {
   }
   NEXT_BUTTON;
 
-  if (ImGui::Button(ICON_FA_ANGLE_UP)) { handleUnimportant
+  if (ImGui::Button(ICON_FA_ANGLE_UP,buttonSize)) { handleUnimportant
     // move order row up
     doAction(GUI_ACTION_ORDERS_MOVE_UP);
   }
@@ -167,7 +174,7 @@ void FurnaceGUI::drawOrderButtons() {
   }
   NEXT_BUTTON;
 
-  if (ImGui::Button(ICON_FA_ANGLE_DOWN)) { handleUnimportant
+  if (ImGui::Button(ICON_FA_ANGLE_DOWN,buttonSize)) { handleUnimportant
     // move order row down
     doAction(GUI_ACTION_ORDERS_MOVE_DOWN);
   }
@@ -176,7 +183,7 @@ void FurnaceGUI::drawOrderButtons() {
   }
   NEXT_BUTTON;
 
-  if (ImGui::Button(ICON_FA_ANGLE_DOUBLE_DOWN)) { handleUnimportant
+  if (ImGui::Button(ICON_FA_ANGLE_DOUBLE_DOWN,buttonSize)) { handleUnimportant
     // duplicate order row at end
     doAction(GUI_ACTION_ORDERS_DUPLICATE_END);
   }
@@ -192,7 +199,7 @@ void FurnaceGUI::drawOrderButtons() {
   }
   NEXT_BUTTON;
 
-  if (ImGui::Button(changeAllOrders?ICON_FA_LINK"##ChangeAll":ICON_FA_CHAIN_BROKEN"##ChangeAll")) { handleUnimportant
+  if (ImGui::Button(changeAllOrders?ICON_FA_LINK"##ChangeAll":ICON_FA_CHAIN_BROKEN"##ChangeAll",buttonSize)) { handleUnimportant
     // whether to change one or all orders in a row
     changeAllOrders=!changeAllOrders;
   }
@@ -219,7 +226,7 @@ void FurnaceGUI::drawOrderButtons() {
   } else {
     orderEditModeLabel=ICON_FA_MOUSE_POINTER "##OrderEditMode";
   }
-  if (ImGui::Button(orderEditModeLabel)) { handleUnimportant
+  if (ImGui::Button(orderEditModeLabel,buttonSize)) { handleUnimportant
     orderEditMode++;
     if (orderEditMode>3) orderEditMode=mobileUI?1:0;
     curNibble=0;
@@ -235,6 +242,7 @@ void FurnaceGUI::drawOrderButtons() {
       ImGui::SetTooltip(_("Order edit mode: Click to change"));
     }
   }
+  ImGui::PopFont();
 }
 
 void FurnaceGUI::drawOrders() {

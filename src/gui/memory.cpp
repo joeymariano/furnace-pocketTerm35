@@ -168,9 +168,11 @@ void FurnaceGUI::drawMemory() {
     }
 
     if (!have) {
+      pushBigTextFont();
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeight()+ImGui::GetStyle().ItemSpacing.y)*0.5f);
       CENTER_TEXT(_("no chips with memory"));
       ImGui::Text(_("no chips with memory"));
+      popBigTextFont();
     }
   }
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_MEMORY;

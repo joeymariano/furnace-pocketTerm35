@@ -151,6 +151,27 @@ enum FurnaceGUIRenderBackend {
 #define GUI_DECORATIONS_DEFAULT 1
 #endif
 
+// Settings a fresh install starts with. A PocketTerm35 build
+// (cmake -DPOCKETTERM=ON) starts ready for the small screen; these only
+// apply when furnace.cfg has no value yet, so user changes still win.
+#ifdef POCKETTERM
+#define GUI_POCKETTERM_MODE_DEFAULT true
+#define GUI_MOBILE_UI_DEFAULT true
+#define GUI_FULLSCREEN_DEFAULT true
+#define GUI_PAT_FONT_SIZE_DEFAULT 26
+#define GUI_ORDER_BUTTON_POS_DEFAULT 0
+#else
+#define GUI_POCKETTERM_MODE_DEFAULT false
+#ifdef IS_MOBILE
+#define GUI_MOBILE_UI_DEFAULT true
+#else
+#define GUI_MOBILE_UI_DEFAULT false
+#endif
+#define GUI_FULLSCREEN_DEFAULT false
+#define GUI_PAT_FONT_SIZE_DEFAULT GUI_FONT_SIZE_DEFAULT
+#define GUI_ORDER_BUTTON_POS_DEFAULT 2
+#endif
+
 #ifdef HAVE_MOMO
 #define ngettext momo_ngettext
 #endif
@@ -1871,6 +1892,7 @@ class FurnaceGUI {
   float secondTimer;
   unsigned int userEvents;
   float mobileMenuPos, autoButtonSize, mobileEditAnim;
+  ImVec2 popupAnchorMin, popupAnchorMax; // see rememberPopupAnchor()
   ImVec2 mobileEditButtonPos, mobileEditButtonSize;
   const int* curSysSection;
   DivInstrumentFM opllPreview;
@@ -2226,7 +2248,7 @@ class FurnaceGUI {
       insFocusesPattern(true),
       stepOnInsert(false),
       unifiedDataView(false),
-      pocketTermMode(false),
+      pocketTermMode(GUI_POCKETTERM_MODE_DEFAULT),
 #ifndef FLATPAK_WORKAROUNDS
       sysFileDialog(true),
 #endif
@@ -2313,7 +2335,7 @@ class FurnaceGUI {
       warnNotePassthrough(false),
       sampleImportInstDetune(false),
       mainFontSize(GUI_FONT_SIZE_DEFAULT),
-      patFontSize(GUI_FONT_SIZE_DEFAULT),
+      patFontSize(GUI_PAT_FONT_SIZE_DEFAULT),
       headFontSize(27),
       iconSize(GUI_ICON_SIZE_DEFAULT),
       headFontSize2(20),
@@ -2411,7 +2433,7 @@ class FurnaceGUI {
       macroLayout(0),
       doubleClickTime(0.3f),
       alwaysPlayIntro(0),
-      orderButtonPos(2),
+      orderButtonPos(GUI_ORDER_BUTTON_POS_DEFAULT),
       newSongBehavior(0),
       memUsageUnit(1),
       cursorFollowsWheel(0),
@@ -3324,9 +3346,21 @@ class FurnaceGUI {
   float mobileMenuWidth();
   int mobileMenuColumns();
   float mobileMenuTabHeight();
-  float mobileMenuFontSize();
+  float pocketTermFontSize();
+  void pushBigTextFont();
+  void popBigTextFont();
+  void rememberPopupAnchor();
+  void placeNextPopupUnderAnchor();
+  float rowItemWidth(int itemCount);
   ImVec2 toolbarButtonSize();
   void toolbarSameLine(const ImVec2& buttonSize);
+  void selectMobileScene(FurnaceGUIMobileScenes scene);
+  float mobileEditFontSize();
+  float mobileEditLabelFontSize(const char* label, const ImVec2& buttonSize);
+  static const int mobileEditPencilCell=4; // middle of the 3x3 edit grid
+  int mobileEditGridCell(int buttonIndex);
+  void mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& size);
+  ImVec2 mobileControlsButtonSize(float stripWidth);
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();
