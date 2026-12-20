@@ -4,16 +4,16 @@
 # usage: tools/pocketterm/set-config.sh key=value [key=value...]
 #   e.g. tools/pocketterm/set-config.sh pocketTermMode=1 patFontSize=20
 #
-# Quits Furnace first (it rewrites its settings file on exit), then sets
-# each key. New keys go just before the ~DIV_CONFIG_END~ line: anything
-# after that marker makes Furnace think the file is corrupt.
-# Does not restart Furnace; run deploy.sh for that.
+# Quits Furnace first (it rewrites its settings file on exit), sets each
+# key, then starts Furnace again. New keys go just before the
+# ~DIV_CONFIG_END~ line: anything after that marker makes Furnace think the
+# file is corrupt.
 #
 # env overrides: PT_HOST (default joey@joeypocketterm35.local)
 
 set -euo pipefail
 
-source "$(dirname "$0")/common.sh"  # PT_HOST, quit_furnace_on_pi
+source "$(dirname "$0")/common.sh"  # PT_HOST, quit/launch_furnace_on_pi
 
 if [ $# -eq 0 ]; then
   sed -n '2,11p' "$0"
@@ -42,3 +42,5 @@ for setting in "$@"; do
   echo "set $setting"
 done
 EOF
+
+launch_furnace_on_pi

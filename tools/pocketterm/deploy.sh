@@ -11,8 +11,7 @@
 
 set -euo pipefail
 
-source "$(dirname "$0")/common.sh"  # PT_HOST, quit_furnace_on_pi
-PT_DIR="${PT_DIR:-furnace-dev}"
+source "$(dirname "$0")/common.sh"  # PT_HOST, PT_DIR, quit/launch_furnace_on_pi
 PT_JOBS="${PT_JOBS:-4}"
 
 SYNC_ONLY=0
@@ -68,21 +67,4 @@ EOF
 [ "$RUN" = 1 ] || exit 0
 
 quit_furnace_on_pi  # in case it was started again during the build
-echo "==> launching on the PocketTerm screen"
-ssh "$PT_HOST" bash -s -- "$PT_DIR" "${FURNACE_ARGS[@]+"${FURNACE_ARGS[@]}"}" <<'EOF'
-set -euo pipefail
-DIR="$HOME/$1"; shift
-export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-export WAYLAND_DISPLAY=wayland-0
-# known working on this Pi: SDL through XWayland (Wayland backend was unreliable)
-export SDL_VIDEODRIVER=x11
-export DISPLAY=:0
-cd "$DIR"
-nohup "$DIR/build/furnace" "$@" >"$DIR/run.log" 2>&1 </dev/null &
-sleep 2
-if pgrep -x furnace >/dev/null; then
-  echo "furnace running (log: ~/${DIR#$HOME/}/run.log)"
-else
-  echo "furnace exited early, log follows:" >&2; cat "$DIR/run.log" >&2; exit 1
-fi
-EOF
+launch_furnace_on_pi "${FURNACE_ARGS[@]+"${FURNACE_ARGS[@]}"}"
