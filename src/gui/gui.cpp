@@ -1835,7 +1835,14 @@ void FurnaceGUI::orderInput(int num) {
         curNibble=0;
         if (orderEditMode==2) {
           orderCursor++;
-          if (orderCursor>=e->getTotalChannelCount()) orderCursor=0;
+          if (orderCursor>=e->getTotalChannelCount()) {
+            orderCursor=0;
+            // PocketTerm: typing flows like text, so after the last channel
+            // carry on at the start of the next row (if there is one)
+            if (settings.pocketTermMode && curOrder<e->curSubSong->ordersLen-1) {
+              setOrder(curOrder+1);
+            }
+          }
         } else if (orderEditMode==3) {
           if (curOrder<e->curSubSong->ordersLen-1) {
             setOrder(curOrder+1);

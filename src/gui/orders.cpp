@@ -213,7 +213,8 @@ void FurnaceGUI::drawOrderButtons() {
   NEXT_BUTTON;
 
   if (orderEditMode==0 && mobileUI) {
-    orderEditMode=1;
+    // PocketTerm starts in "type and move right" mode (2); stock mobile in "don't move" (1)
+    orderEditMode=settings.pocketTermMode?2:1;
   }
 
   const char* orderEditModeLabel="?##OrderEditMode";
