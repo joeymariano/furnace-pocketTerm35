@@ -8217,7 +8217,8 @@ bool FurnaceGUI::loop() {
 #endif
 
 #ifdef DIV_UNSTABLE
-    {
+    // PocketTerm: no room to spare in the corner; the version is in About
+    if (!settings.pocketTermMode) {
       ImDrawList* dl=ImGui::GetForegroundDrawList();
       ImVec2 markPos=ImVec2(canvasW-ImGui::CalcTextSize(DIV_VERSION).x-6.0*dpiScale,4.0*dpiScale);
       ImVec4 markColor=uiColors[GUI_COLOR_TEXT];
