@@ -1,0 +1,116 @@
+# Furnace for PocketTerm35
+
+Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tracker, adapted for the **Waveshare PocketTerm35** (Raspberry Pi 5 handheld, small screen). The PocketTerm will be an **offline composing device**: no internet, nothing to do but write music.
+
+- `origin`: github.com/joeymariano/furnace-pocketTerm35
+- `upstream`: github.com/tildearrow/furnace
+- Based on upstream **dev260** (`DIV_VERSION` in `src/engine/engine.h`), fork point around commit `983cd3b25`
+
+## Device facts (ask Joey for anything still blank)
+
+- PocketTerm screen: **640 × 480**, 3.5" IPS over HDMI, 5-point capacitive touch
+- Input: **67-key QWERTY silicone keyboard** (no numpad, no mouse by default). Keyboard, brightness and volume go through an onboard RP2040
+- Audio: built-in 8Ω 2W speaker plus 3.5mm out
+- Power: USB-C charging, optional Li battery with UPS (charges while in use). Power button: short press turns it on, double-click turns it off
+- Pi: **Raspberry Pi 5 Model B, 8 GB RAM, 4 cores** → build with `make -j4`
+- SSH: **`joey@joeypocketterm35.local`** (key auth works)
+- OS: **Debian 13 (trixie)** Raspberry Pi OS, kernel `6.18.x-rpt-rpi-2712` (correct Pi 5 image)
+- Display server: **Wayland / labwc**. An earlier setup found the Pi's SDL2 didn't work with Wayland directly, so Furnace runs through XWayland: launch from SSH with `SDL_VIDEODRIVER=x11 DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000`
+- Stock Furnace (distro package) and old downloaded builds were removed on 2026-12-20. The only Furnace is the dev build in `~/furnace-dev/build/furnace`
+- Furnace settings: `~/.config/furnace/furnace.cfg` (plain `key=value`; `mobileUI=true/false` toggles the touch layout)
+- `/boot/firmware/config.txt` loads both `waveshare-35dpi-4b` and `waveshare-35dpi-5b` overlays (vendor setup). Leave as is unless debugging the display
+- Disk: ~18 GB free on the SD card
+- Build tools present: cmake, g++, git, rsync, pkg-config, SDL2/fmt/freetype/zlib/ALSA dev. **ccache is not installed** (needs `sudo apt install ccache`)
+
+## The problem
+
+- Furnace runs on the PocketTerm, but the interface feels **crammed** on the small screen.
+- The worst parts are the **play/edit control buttons** and the **instrument editor**.
+- Joey writes mostly for the Sega Genesis/Mega Drive (YM2612 + SN76489), so the **FM instrument editor** matters most. Other chips' editors can wait.
+- Long-term wish: a **GENMDDJ**-style interface (one screen, split into pages, driven by buttons). That is Phase 3, not the first job.
+
+## Ground rules
+
+- **Every change goes behind a setting** (e.g. "PocketTerm mode") that is **off by default**. With it off, stock Furnace must behave exactly as before.
+- **Keep the diff small and isolated** so upstream merges stay painless. Add code rather than rewriting existing code. Prefer new files or clearly fenced blocks.
+- **Always write human-readable code**: clear names, simple control flow, short comments explaining *why*. Readable beats clever or terse, in C++ and scripts alike. Follow best practices, especially **DRY** (no copy-paste; factor out shared code) and **KISS** (simplest thing that works).
+- Furnace uses **Dear ImGui**. Work with its layout system, don't fight it.
+- Reuse the existing mobile/touch code paths where they fit (`mobileUI` flag in `src/gui/gui.h`, used mostly in `gui.cpp`, `pattern.cpp`, `piano.cpp`, `settings.cpp`, `dataList.cpp`).
+- Furnace is GPL. Keep license headers intact; new files get the same header.
+- **Before moving on to the next area, show Joey a screenshot or describe the change.** She judges it on the real device.
+
+## Dev practices
+
+- **Branches:** `master` mirrors upstream Furnace untouched. All PocketTerm work goes on the **`pocketterm`** branch. `git diff master pocketterm` should always show exactly our changes. To update: merge upstream into `master`, then `master` into `pocketterm`.
+- **Small commits, one logical change each** (e.g. "Add PocketTerm mode setting", then "Enlarge play/edit buttons in PocketTerm mode"), so a bad change can be found and reverted alone.
+- **Isolate our code:** put most of it in our own files (e.g. `src/gui/pocketterm.cpp`). Upstream files get only a short hook like `if (pocketTermMode) ...`.
+- **Named constants, not magic numbers:** e.g. `pocketTermButtonHeight` defined once, used everywhere.
+- **Check every change both ways:** with PocketTerm mode **off**, stock Furnace looks and behaves the same; with it **on**, check it on the device.
+- **Comment the why:** e.g. `// 640px wide: 4 operators side by side don't fit`.
+- **Version the device config:** once Phase 0 settles, keep `furnace.cfg` and the exported workspace `.ini` in `tools/pocketterm/` so the setup can be restored onto a fresh SD card.
+- **Back up songs from day one**, not just at Phase 2.
+
+## Where things live
+
+- Play/edit controls: `src/gui/editControls.cpp` (`FurnaceGUI::drawEditControls`), layout chosen by `settings.controlLayout`
+- Instrument editor: `src/gui/insEdit.cpp` is only the shell. The per-chip editors are in `src/gui/insEdit/`
+  - FM editor (YM2612 and other FM chips): `src/gui/insEdit/insTabFM.cpp`, layout chosen by `settings.fmLayout`
+  - Macro editor: `src/gui/insEdit/insMacroEdit.cpp`, layout chosen by `settings.macroLayout`
+- Settings struct and defaults: `src/gui/gui.h` (search `controlLayout`). Settings UI: `src/gui/settings.cpp`
+- Bundled third-party code lives in `extern/`. Don't modify it for this project.
+
+## Phases
+
+### Phase 0: check what the built-in settings already fix (no code changes)
+
+Joey tries these on the device (names may differ slightly):
+
+- Appearance: turn off automatic UI scaling, then set **UI scaling factor**, **icon size** and **font size** by hand
+- **Play/edit controls layout**: Classic / Compact / Compact (vertical) / Split
+- **FM parameter editor layout**: compact 1x4 / 4x1 and the "alternate" variants
+- **Macro editor layout**: try **Mobile**
+- Arrange and dock windows, then **export the workspace layout** to a `.ini`
+
+Whatever is still crammed afterwards becomes the Phase 1 scope. Record it here.
+
+**Still crammed after Phase 0:** _(not done yet)_
+
+### Phase 1: targeted fixes (about a weekend)
+
+1. Play/edit buttons: bigger hit targets, a layout that fits the PocketTerm's width.
+2. FM instrument editor (YM2612): a compact layout that fits without endless scrolling.
+3. Anything else left from the Phase 0 list.
+
+### Phase 2: offline lockdown (only when Joey says development is done)
+
+- Disable radios at boot in `/boot/firmware/config.txt`:
+  ```
+  dtoverlay=disable-wifi
+  dtoverlay=disable-bt
+  ```
+  **Confirm with Joey first**: this cuts off SSH over Wi-Fi. Removing the lines brings the radios back.
+- Boot straight into Furnace via an autostart entry (method depends on labwc vs X11).
+- Songs move by USB stick. Point Furnace's default save folder somewhere sensible for that.
+- Make sure the final build and all its dependencies live on the Pi so it never needs to go online again.
+
+### Phase 3 (later, optional): GENMDDJ-style interface
+
+A page-based, button-driven single-screen mode. This is a redesign, not a tweak (weeks of part-time work). Only start it after Joey has lived with Phase 1 and still wants it.
+
+## Dev workflow
+
+Code is edited on Joey's main computer (where Claude Code runs). The Pi builds and runs Furnace so changes are seen on the real screen.
+
+- Clone with submodules: `git clone --recursive <fork-url>`
+- Deploy script (to write): `tools/pocketterm/deploy.sh`
+  1. `rsync` the source tree to the Pi over SSH, excluding build output and `.git`
+  2. Build on the Pi with CMake + `ccache`, `make -j4` (`-j2` if RAM < 4 GB or the build runs out of memory)
+  3. Kill any running Furnace, then launch the new build **on the Pi's own display**, not the SSH session: `DISPLAY=:0` for X11, or `WAYLAND_DISPLAY` + `XDG_RUNTIME_DIR` for Wayland
+- The first Pi build is slow (many emulation cores). After that, `ccache` limits rebuilds to changed files. `insTabFM.cpp` is large, so expect it to be the slowest.
+- Quick layout checks can run locally with the window sized to the PocketTerm resolution. The real device has the final say.
+
+## Known device quirks (may already be fixed; check with Joey)
+
+- 3.5mm jack audio was coming out of one side only at one point.
+- USB enumeration error (`error -110`) involving the RP2040 microcontroller.
+- Pi 4 and Pi 5 OS images got mixed up once. Make sure the Pi is running a Pi 5 image.
