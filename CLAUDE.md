@@ -5,7 +5,7 @@ Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tr
 - `origin`: github.com/joeymariano/furnace-pocketTerm35
 - `upstream`: github.com/tildearrow/furnace
 - Based on upstream **dev260** (`DIV_VERSION` in `src/engine/engine.h`), fork point around commit `983cd3b25` (still upstream's latest as of 2026-12-20)
-- `pocketterm` is pushed to `origin` (first push 2026-12-20)
+- `pocketterm` is pushed to `origin` (first push 2026-12-20). The `origin` URL is HTTPS with no saved login on this Mac, but SSH works: push with `git push git@github.com:joeymariano/furnace-pocketTerm35.git pocketterm`
 
 ## Device facts (ask Joey for anything still blank)
 
@@ -58,7 +58,10 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
 
 **Next time, start here:**
-1. **Committed, not built yet:** hiding the "dev260" watermark in PocketTerm mode (`gui.cpp`, the `DIV_UNSTABLE` block). Build and check it on the device.
+1. **Committed, not built yet** (build, then Joey checks on the device):
+   - Hidden "dev260" watermark (`gui.cpp`, the `DIV_UNSTABLE` block).
+   - Reliable taps (`pocketterm.cpp`, "touch input"): finger events reach ImGui a step at a time (move, then press on the next frame, then the pointer leaves after the release). This fixes tabs that needed two taps: ImGui only presses an overlap-allowed item (tabs) if the pointer was over it the frame before. Tooltips are hidden in PocketTerm mode. A tap may wobble 12px (was 4px) before it counts as a scroll.
+   - Wave screen: 26px, header on rows (wave number + Open/Save/To sample; Steps/Lines/Generator; Width/Height), generator under the waveform, drawing no longer scrolls the window.
 2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (e.g. the faint mute/solo icons in the pattern header).
 3. Check stock Furnace with PocketTerm mode **off** (not done this round).
 4. Version the device config: copy `furnace.cfg` (at least the key bindings above) into `tools/pocketterm/`, with a restore step.
@@ -66,9 +69,6 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 
 ## Later (parked work)
 
-- **Wave screen**: deferred by Joey on 2026-12-20, since Genesis chips don't use wavetables. (The Sega CD's RF5C164 is sample-based, so the **Sample** screen matters more for Genesis + Sega CD.) When we return, the priority is **finger drawing on the canvas**:
-  - Bug: dragging on the waveform sometimes scrolls the window. Likely cause: mobile UI turns on ImGui inertial scrolling (`gui.cpp`, `ImGuiConfigFlags_InertialScrollEnable`), and the wave plot in `src/gui/waveEdit.cpp` (`PlotNoLerp`/`PlotCustom`, then `IsItemClicked` → `waveDragActive`) doesn't claim the drag, so the window scrolls as well. Fix idea, PocketTerm mode only: while `waveDragActive`, stop the window from scrolling.
-  - Then a light pass: 26px text, big header buttons on the 4-per-row grid, and the generator panel moved under the canvas instead of a 250px side column.
 - **Start key → Play/Stop toggle** (still pending): the keyboard (`Raspberry Pi Pico Keyboard`, `/dev/input/event0`) supports `KEY_PAUSE` and `KEY_PLAYPAUSE`. Capture the real code with `stdbuf -oL evtest`, timed with Joey (she says "ready"), then bind it to Furnace's Play/Stop toggle (`GUI_ACTION_PLAY_TOGGLE`) in settings. That's a settings change, no code.
 
 ## Long-term
