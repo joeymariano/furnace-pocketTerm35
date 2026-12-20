@@ -35,9 +35,17 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - **Fill the available space.** Controls stretch to the edges of their area, not sit at their minimum size with empty space beside them.
 - **Responsive over hard-coded.** Sizes come from the screen or the area they're in (e.g. a share of `canvasH`, or the available width split evenly), not fixed pixel counts. Named constants for the shares.
 - **Nothing cut off.** Rows that don't fit wrap to a new line instead of running off the right edge.
-- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 3 per row at the same size.
-- **Text size:** pattern editor 20px (`patFontSize=20`); mobile menu buttons a third bigger (about 27px). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
+- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 4 per row at the same size.
+- **Mobile menu collapse rule:** a button in the `>` menu closes the menu only if its result appears outside the menu (e.g. a scene tab like Pattern or Ins). If the action happens inside the menu (e.g. the Song and Other tabs, the instrument toolbar), the menu stays open.
+- **Text size:** pattern editor 26px (`patFontSize=26`, a device setting); mobile menu buttons 26px (in `pocketterm.cpp`). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
 - Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
+
+## Later (parked work)
+
+- **Wave screen**: deferred by Joey on 2026-12-20, since Genesis chips don't use wavetables. (The Sega CD's RF5C164 is sample-based, so the **Sample** screen matters more for Genesis + Sega CD.) When we return, the priority is **finger drawing on the canvas**:
+  - Bug: dragging on the waveform sometimes scrolls the window. Likely cause: mobile UI turns on ImGui inertial scrolling (`gui.cpp`, `ImGuiConfigFlags_InertialScrollEnable`), and the wave plot in `src/gui/waveEdit.cpp` (`PlotNoLerp`/`PlotCustom`, then `IsItemClicked` → `waveDragActive`) doesn't claim the drag, so the window scrolls as well. Fix idea, PocketTerm mode only: while `waveDragActive`, stop the window from scrolling.
+  - Then a light pass: 26px text, big header buttons on the 4-per-row grid, and the generator panel moved under the canvas instead of a 250px side column.
+- **Start key → Play/Stop toggle** (still pending): the keyboard (`Raspberry Pi Pico Keyboard`, `/dev/input/event0`) supports `KEY_PAUSE` and `KEY_PLAYPAUSE`. Capture the real code with `stdbuf -oL evtest`, timed with Joey (she says "ready"), then bind it to Furnace's Play/Stop toggle (`GUI_ACTION_PLAY_TOGGLE`) in settings. That's a settings change, no code.
 
 ## Long-term
 
@@ -120,6 +128,7 @@ Code is edited on Joey's main computer (where Claude Code runs). The Pi builds a
   1. `rsync` the source tree to the Pi over SSH, excluding build output and `.git`
   2. Build on the Pi with CMake + `ccache`, `make -j4` (`-j2` if RAM < 4 GB or the build runs out of memory)
   3. Kill any running Furnace, then launch the new build **on the Pi's own display**, not the SSH session: `DISPLAY=:0` for X11, or `WAYLAND_DISPLAY` + `XDG_RUNTIME_DIR` for Wayland
+- **PocketTerm build option:** `cmake -DPOCKETTERM=ON` (deploy.sh sets it) makes a fresh install start with PocketTerm mode, mobile UI, full screen and a 26px pattern font. The defaults live together in `src/gui/gui.h` (search `GUI_POCKETTERM_MODE_DEFAULT`). They only apply when `furnace.cfg` has no value, so to test them, move `furnace.cfg` aside. Stock builds are unaffected.
 - Change Furnace settings on the Pi with `tools/pocketterm/set-config.sh key=value ...` (quits Furnace, edits `furnace.cfg` safely). Then `deploy.sh` to relaunch.
 - Avoid touching `src/gui/gui.h` often: it makes almost every GUI file recompile (minutes). Edits to one `.cpp` rebuild in seconds. Batch new declarations.
 - The first Pi build is slow (many emulation cores). After that, `ccache` limits rebuilds to changed files. `insTabFM.cpp` is large, so expect it to be the slowest.
@@ -129,4 +138,5 @@ Code is edited on Joey's main computer (where Claude Code runs). The Pi builds a
 
 - 3.5mm jack audio was coming out of one side only at one point.
 - USB enumeration error (`error -110`) involving the RP2040 microcontroller.
+- **Power:** on 2026-12-20 `vcgencmd get_throttled` showed `0x50000` (under-voltage and throttling had occurred since boot, during builds). Joey suspects a faulty power supply (dimmer LED than her other one). Check `vcgencmd get_throttled` (0x0 = clean) if builds or playback seem slow or glitchy.
 - Pi 4 and Pi 5 OS images got mixed up once. Make sure the Pi is running a Pi 5 image.
