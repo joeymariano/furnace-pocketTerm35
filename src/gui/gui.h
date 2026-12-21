@@ -161,6 +161,7 @@ enum FurnaceGUIRenderBackend {
 #define GUI_FULLSCREEN_DEFAULT true
 #define GUI_PAT_FONT_SIZE_DEFAULT 26
 #define GUI_ORDER_BUTTON_POS_DEFAULT 0
+#define GUI_BASIC_COLORS_DEFAULT false // every color from the Dracula table
 #else
 #define GUI_POCKETTERM_MODE_DEFAULT false
 #ifdef IS_MOBILE
@@ -171,6 +172,7 @@ enum FurnaceGUIRenderBackend {
 #define GUI_FULLSCREEN_DEFAULT false
 #define GUI_PAT_FONT_SIZE_DEFAULT GUI_FONT_SIZE_DEFAULT
 #define GUI_ORDER_BUTTON_POS_DEFAULT 2
+#define GUI_BASIC_COLORS_DEFAULT true
 #endif
 
 #ifdef HAVE_MOMO
@@ -2358,7 +2360,7 @@ class FurnaceGUI {
       fontBitmap(false),
       fontAntiAlias(true),
       selectAssetOnLoad(true),
-      basicColors(true),
+      basicColors(GUI_BASIC_COLORS_DEFAULT),
       playbackTime(true),
       vsync(true),
       displayRenderTime(false),

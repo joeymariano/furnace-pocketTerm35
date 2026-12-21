@@ -420,7 +420,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   if (groups&GUI_SETTINGS_COLOR) {
     settings.guiColorsBase=conf.getInt("guiColorsBase",0);
     settings.guiColorsShading=conf.getInt("guiColorsShading",0);
-    settings.basicColors=conf.getBool("basicColors",1);
+    settings.basicColors=conf.getBool("basicColors",GUI_BASIC_COLORS_DEFAULT);
 
     // colors
     for (int i=0; i<GUI_COLOR_MAX; i++) {

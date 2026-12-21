@@ -798,46 +798,140 @@ struct ThemeColor {
   unsigned char opacity; // 255 = solid
 };
 
+// Contrast rules, since ImGui draws all text in one color (Dracula's
+// light foreground):
+// - anything with text on it (buttons, tabs, fields) is a dark gray, and
+//   "selected" or "on" is a deeper purple (purple over the background at
+//   60%): light text stays readable on both. Full-strength lavender
+//   under light text was hard to read.
+// - outlines (frame borders, on in a PocketTerm build) in Dracula's
+//   comment blue lift controls off the background.
+// - small markers (slider handles, checkmarks, tab underline) use the
+//   bright colors: pink, green.
+static const unsigned char selectedOpacity=150; // purple over the background: about #7f68ab
+
 static const ThemeColor draculaTheme[]={
+  // windows and text
   {GUI_COLOR_BACKGROUND,draculaBackground,255},
   {GUI_COLOR_FRAME_BACKGROUND,draculaBackground,255},
   {GUI_COLOR_FRAME_BACKGROUND_CHILD,draculaBackground,255},
   {GUI_COLOR_FRAME_BACKGROUND_POPUP,draculaDarker,255},
+  {GUI_COLOR_MODAL_BACKDROP,0x000000,140},
   {GUI_COLOR_HEADER,draculaCurrentLine,255},
   {GUI_COLOR_TEXT,draculaForeground,255},
   {GUI_COLOR_TEXT_DISABLED,draculaComment,255},
   {GUI_COLOR_ACCENT_PRIMARY,draculaPurple,255},
   {GUI_COLOR_ACCENT_SECONDARY,draculaPink,255},
-  {GUI_COLOR_BORDER,draculaCurrentLine,255},
+  {GUI_COLOR_TITLE_INACTIVE,draculaDarker,255},
+  {GUI_COLOR_TITLE_COLLAPSED,draculaDarker,255},
+  {GUI_COLOR_TITLE_BACKGROUND_ACTIVE,draculaCurrentLine,255},
+  {GUI_COLOR_MENU_BAR,draculaDarker,255},
+  {GUI_COLOR_BORDER,draculaComment,255},
+  {GUI_COLOR_BORDER_SHADOW,0x000000,0},
   {GUI_COLOR_SEPARATOR,draculaCurrentLine,255},
+  {GUI_COLOR_SEPARATOR_HOVER,draculaPurple,255},
+  {GUI_COLOR_SEPARATOR_ACTIVE,draculaPink,255},
+  {GUI_COLOR_TEXT_SELECTION,draculaPurple,100},
+  {GUI_COLOR_TEXT_LINK,draculaCyan,255},
+  {GUI_COLOR_INPUT_TEXT_CURSOR,draculaForeground,255},
+  {GUI_COLOR_TREE_LINES,draculaComment,255},
+
+  // scroll bars
   {GUI_COLOR_SCROLL_BACKGROUND,draculaDarker,255},
   {GUI_COLOR_SCROLL,draculaCurrentLine,255},
   {GUI_COLOR_SCROLL_HOVER,draculaComment,255},
   {GUI_COLOR_SCROLL_ACTIVE,draculaPurple,255},
+
+  // buttons, tabs, fields: dark gray, "selected" deep purple
   {GUI_COLOR_BUTTON,draculaCurrentLine,255},
   {GUI_COLOR_BUTTON_HOVER,draculaComment,255},
-  {GUI_COLOR_BUTTON_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_BUTTON_ACTIVE,draculaPurple,selectedOpacity},
   {GUI_COLOR_TAB,draculaCurrentLine,255},
   {GUI_COLOR_TAB_HOVER,draculaComment,255},
-  {GUI_COLOR_TAB_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_TAB_ACTIVE,draculaPurple,selectedOpacity},
+  {GUI_COLOR_TAB_SELECTED_OVERLINE,draculaPink,255},
   {GUI_COLOR_TAB_UNFOCUSED,draculaCurrentLine,255},
-  {GUI_COLOR_TAB_UNFOCUSED_ACTIVE,draculaComment,255},
+  {GUI_COLOR_TAB_UNFOCUSED_ACTIVE,draculaPurple,selectedOpacity},
+  {GUI_COLOR_TAB_DIMMED_SELECTED_OVERLINE,draculaPink,255},
   {GUI_COLOR_IMGUI_HEADER,draculaCurrentLine,255},
   {GUI_COLOR_IMGUI_HEADER_HOVER,draculaComment,255},
-  {GUI_COLOR_IMGUI_HEADER_ACTIVE,draculaPurple,255},
+  {GUI_COLOR_IMGUI_HEADER_ACTIVE,draculaPurple,selectedOpacity},
+  {GUI_COLOR_RESIZE_GRIP,draculaCurrentLine,255},
+  {GUI_COLOR_RESIZE_GRIP_HOVER,draculaComment,255},
+  {GUI_COLOR_RESIZE_GRIP_ACTIVE,draculaPurple,255},
   {GUI_COLOR_WIDGET_BACKGROUND,draculaCurrentLine,255},
   {GUI_COLOR_WIDGET_BACKGROUND_HOVER,draculaComment,255},
   {GUI_COLOR_WIDGET_BACKGROUND_ACTIVE,draculaComment,255},
-  {GUI_COLOR_SLIDER_GRAB,draculaPurple,255},
-  {GUI_COLOR_SLIDER_GRAB_ACTIVE,draculaPink,255},
-  {GUI_COLOR_CHECK_MARK,draculaGreen,255},
-  {GUI_COLOR_TEXT_SELECTION,draculaPurple,100},
   {GUI_COLOR_TOGGLE_OFF,draculaCurrentLine,255},
-  {GUI_COLOR_TOGGLE_ON,draculaPurple,255},
+  {GUI_COLOR_TOGGLE_ON,draculaPurple,selectedOpacity},
+  {GUI_COLOR_CHECKBOX_BACKGROUND_ACTIVE,draculaPurple,selectedOpacity},
+
+  // small bright markers
+  {GUI_COLOR_SLIDER_GRAB,draculaPink,255},
+  {GUI_COLOR_SLIDER_GRAB_ACTIVE,draculaGreen,255},
+  {GUI_COLOR_CHECK_MARK,draculaGreen,255},
+
+  // tables, docking, navigation
+  {GUI_COLOR_TABLE_HEADER,draculaCurrentLine,255},
+  {GUI_COLOR_TABLE_BORDER_HARD,draculaComment,255},
+  {GUI_COLOR_TABLE_BORDER_SOFT,draculaCurrentLine,255},
+  {GUI_COLOR_TABLE_ROW_EVEN,0x000000,0},
+  {GUI_COLOR_TABLE_ROW_ODD,draculaForeground,15},
+  {GUI_COLOR_DOCKING_PREVIEW,draculaPurple,180},
+  {GUI_COLOR_DOCKING_EMPTY,draculaBackground,255},
+  {GUI_COLOR_DRAG_DROP_TARGET,draculaYellow,230},
+  {GUI_COLOR_NAV_HIGHLIGHT,draculaPurple,255},
+  {GUI_COLOR_NAV_WIN_HIGHLIGHT,draculaForeground,180},
+  {GUI_COLOR_NAV_WIN_BACKDROP,draculaComment,50},
+  {GUI_COLOR_PLOT_LINES,draculaPurple,255},
+  {GUI_COLOR_PLOT_LINES_HOVER,draculaPink,255},
+  {GUI_COLOR_PLOT_HISTOGRAM,draculaCyan,255},
+  {GUI_COLOR_PLOT_HISTOGRAM_HOVER,draculaCyan,255},
+
+  // hints
+  {GUI_COLOR_SONG_LOOP,draculaPurple,100},
   {GUI_COLOR_DESTRUCTIVE,draculaRed,255},
   {GUI_COLOR_WARNING,draculaOrange,255},
   {GUI_COLOR_ERROR,draculaRed,255},
 
+  // file browser
+  {GUI_COLOR_FILE_DIR,draculaCyan,255},
+  {GUI_COLOR_FILE_SONG_NATIVE,draculaGreen,255},
+  {GUI_COLOR_FILE_SONG_IMPORT,draculaGreen,255},
+  {GUI_COLOR_FILE_INSTR,draculaPink,255},
+  {GUI_COLOR_FILE_AUDIO,draculaYellow,255},
+  {GUI_COLOR_FILE_AUDIO_COMPRESSED,draculaYellow,255},
+  {GUI_COLOR_FILE_WAVE,draculaOrange,255},
+  {GUI_COLOR_FILE_VGM,draculaPurple,255},
+  {GUI_COLOR_FILE_ZSM,draculaPurple,255},
+  {GUI_COLOR_FILE_FONT,draculaForeground,255},
+  {GUI_COLOR_FILE_OTHER,draculaComment,255},
+
+  // volume meter
+  {GUI_COLOR_VOLMETER_LOW,draculaGreen,255},
+  {GUI_COLOR_VOLMETER_HIGH,draculaYellow,255},
+  {GUI_COLOR_VOLMETER_PEAK,draculaRed,255},
+
+  // FM editor: modulators cyan, carriers pink, so they're easy to tell apart
+  {GUI_COLOR_FM_ALG_BG,draculaDarker,255},
+  {GUI_COLOR_FM_ALG_LINE,draculaComment,255},
+  {GUI_COLOR_FM_MOD,draculaCyan,255},
+  {GUI_COLOR_FM_PRIMARY_MOD,draculaCyan,255},
+  {GUI_COLOR_FM_SECONDARY_MOD,draculaCyan,255},
+  {GUI_COLOR_FM_BORDER_MOD,draculaComment,255},
+  {GUI_COLOR_FM_BORDER_SHADOW_MOD,0x000000,0},
+  {GUI_COLOR_FM_CAR,draculaPink,255},
+  {GUI_COLOR_FM_PRIMARY_CAR,draculaPink,255},
+  {GUI_COLOR_FM_SECONDARY_CAR,draculaPink,255},
+  {GUI_COLOR_FM_BORDER_CAR,draculaComment,255},
+  {GUI_COLOR_FM_BORDER_SHADOW_CAR,0x000000,0},
+  {GUI_COLOR_FM_ENVELOPE,draculaCyan,255},
+  {GUI_COLOR_FM_ENVELOPE_SUS_GUIDE,draculaComment,200},
+  {GUI_COLOR_FM_ENVELOPE_RELEASE,draculaPink,200},
+  {GUI_COLOR_FM_SSG,draculaYellow,255},
+  {GUI_COLOR_FM_WAVE,draculaGreen,255},
+
+  // channels
   {GUI_COLOR_CHANNEL_FM,draculaCyan,255},
   {GUI_COLOR_CHANNEL_PULSE,draculaGreen,255},
   {GUI_COLOR_CHANNEL_NOISE,draculaForeground,255},
@@ -845,6 +939,7 @@ static const ThemeColor draculaTheme[]={
   {GUI_COLOR_CHANNEL_PCM,draculaOrange,255},
   {GUI_COLOR_CHANNEL_OP,draculaPurple,255},
 
+  // pattern editor
   {GUI_COLOR_PATTERN_BG,draculaBackground,255},
   {GUI_COLOR_PATTERN_CURSOR,draculaPurple,130},
   {GUI_COLOR_PATTERN_SELECTION,draculaPurple,70},
@@ -868,9 +963,11 @@ static const ThemeColor draculaTheme[]={
   {GUI_COLOR_PATTERN_EFFECT_SYS_SECONDARY,draculaYellow,255},
   {GUI_COLOR_PATTERN_EFFECT_MISC,draculaForeground,255},
 
+  // orders
   {GUI_COLOR_ORDER_ROW_INDEX,draculaCyan,255},
   {GUI_COLOR_ORDER_ACTIVE,draculaPurple,90},
   {GUI_COLOR_ORDER_SELECTED,draculaPink,70},
+  {GUI_COLOR_ORDER_SIMILAR,draculaCyan,255},
   {GUI_COLOR_ORDER_INACTIVE,draculaForeground,255},
 };
 #endif
