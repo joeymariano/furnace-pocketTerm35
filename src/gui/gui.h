@@ -3434,6 +3434,7 @@ class FurnaceGUI {
   const char* fitSliderLabel(const char* label, String& hiddenLabel);
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
   float fmAlgorithmBoxHeight();
+  void applyPocketTermStyle(ImGuiStyle& sty);
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();

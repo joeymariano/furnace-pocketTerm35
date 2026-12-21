@@ -940,6 +940,7 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
   }
 
   sty.ScaleAllSizes(dpiScale);
+  applyPocketTermStyle(sty); // after scaling: it sets an unscalable FLT_MAX
 
   ImGui::GetStyle()=sty;
 

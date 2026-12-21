@@ -545,6 +545,17 @@ void FurnaceGUI::drawFMAlgorithmBox(DivInstrument* ins, float height) {
   kvsConfig(ins); // taps on the picture: TL scaling, preview toggle
 }
 
+// --- whole-UI style ----------------------------------------------------------
+
+// Style changes for every screen, applied with the rest of the UI settings.
+void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
+  if (!settings.pocketTermMode) return;
+
+  // tabs that don't fit used to shrink until their labels were cut off
+  // ("OP1 ..."); now they keep their full labels and the tab bar scrolls
+  sty.TabMinWidthShrink=FLT_MAX;
+}
+
 // --- touch input ----------------------------------------------------------
 //
 // Furnace hands finger events to ImGui as mouse events. Stock Furnace
