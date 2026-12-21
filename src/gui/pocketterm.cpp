@@ -53,8 +53,8 @@ float FurnaceGUI::mobileMenuWidth() {
   return 0.5f*canvasW;
 }
 
-// How many buttons fit in one row of the mobile menu, for both the scene
-// tabs and the toolbar below them, so the two line up as one grid.
+// How many toolbar buttons (+, copy, open, save... in the instrument,
+// wave and sample lists, Orders, Song's file buttons) go in one row.
 int FurnaceGUI::mobileMenuColumns() {
   if (settings.pocketTermMode) {
     return 4;
@@ -62,6 +62,16 @@ int FurnaceGUI::mobileMenuColumns() {
 
   // stock Furnace: 5 scene tabs per row
   return 5;
+}
+
+// How many scene buttons (Pattern, Orders, Ins...) go in one row of the >
+// menu. Stock Furnace uses the same grid as the toolbars.
+int FurnaceGUI::mobileMenuSceneColumns() {
+  if (settings.pocketTermMode) {
+    // fewer, wider scene buttons: the menu's main choices, easy to hit
+    return 3;
+  }
+  return mobileMenuColumns();
 }
 
 // Height of the scene tabs (Pattern, Orders, Ins...) at the top of the
@@ -77,13 +87,22 @@ float FurnaceGUI::mobileMenuTabHeight() {
   return 30.0f*dpiScale;
 }
 
+// Height of the scene buttons (Pattern, Orders, Ins...) in the > menu.
+// In PocketTerm mode they're taller than other menu buttons, so the menu's
+// main choices take up more of the screen.
+float FurnaceGUI::mobileMenuSceneTabHeight() {
+  if (!settings.pocketTermMode) return mobileMenuTabHeight();
+  const float shareOfScreenHeight=0.12f; // about 58px on a 480px screen
+  return shareOfScreenHeight*canvasH;
+}
+
 // Text size for PocketTerm screens (mobile menu, instrument editor), in
 // pixels. 0 means "keep the current size", which leaves stock Furnace
 // untouched. Use it as ImGui::PushFont(NULL,pocketTermFontSize()).
 float FurnaceGUI::pocketTermFontSize() {
   if (settings.pocketTermMode) {
     // big enough to read at arm's length on a 3.5" screen, while
-    // "Channels" still fits a 4-per-row button with room to spare
+    // "Channels" still fits a menu button with room to spare
     const float fontSize=26.0f;
     return fontSize*dpiScale;
   }

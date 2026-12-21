@@ -435,7 +435,7 @@ void FurnaceGUI::drawMobileControls() {
   ImGui::SetNextWindowSize(portrait?ImVec2(canvasW,0.65*canvasH):ImVec2(mobileMenuWidth(),canvasH));
   if (ImGui::Begin("Mobile Menu",NULL,ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|globalWinFlags,_("Mobile Menu"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
-    const int sceneColumns=mobileMenuColumns();
+    const int sceneColumns=mobileMenuSceneColumns();
     if (ImGui::BeginTable("SceneSel",sceneColumns)) {
       for (int i=0; i<sceneColumns; i++) {
         ImGui::TableSetupColumn(fmt::sprintf("c%d",i).c_str(),ImGuiTableColumnFlags_WidthStretch,1.0f);
@@ -444,7 +444,7 @@ void FurnaceGUI::drawMobileControls() {
       ImGui::TableNextRow();
       ImGui::TableNextColumn();
       ImVec2 buttonSize=ImGui::GetContentRegionAvail();
-      buttonSize.y=mobileMenuTabHeight();
+      buttonSize.y=mobileMenuSceneTabHeight();
 
       if (ImGui::Button(_("Pattern"),buttonSize)) {
         selectMobileScene(GUI_SCENE_PATTERN);
@@ -489,7 +489,8 @@ void FurnaceGUI::drawMobileControls() {
     }
     ImGui::PopFont();
 
-    ImGui::Separator();
+    // PocketTerm: no line between the scene buttons and the list below
+    if (!settings.pocketTermMode) ImGui::Separator();
 
     switch (mobScene) {
       case GUI_SCENE_PATTERN:
@@ -515,15 +516,18 @@ void FurnaceGUI::drawMobileControls() {
         // PocketTerm: Song has its own screen (drawMenuScene), not the menu
         if (!settings.pocketTermMode) drawMobileSongContent();
         break;
+      // PocketTerm: skip stock's placeholder text for these scenes
       case GUI_SCENE_CHANNELS:
-        ImGui::Text(_("Channels here..."));
+        if (!settings.pocketTermMode) ImGui::Text(_("Channels here..."));
         break;
       case GUI_SCENE_CHIPS:
-        ImGui::Text(_("Chips here..."));
-        ImGui::Text("Built");
+        if (!settings.pocketTermMode) {
+          ImGui::Text(_("Chips here..."));
+          ImGui::Text("Built");
+        }
         break;
       case GUI_SCENE_MIXER:
-        ImGui::Text(_("What the hell..."));
+        if (!settings.pocketTermMode) ImGui::Text(_("What the hell..."));
         break;
       case GUI_SCENE_OTHER:
         // PocketTerm: Other has its own screen (drawMenuScene), not the menu
@@ -1111,7 +1115,7 @@ void FurnaceGUI::drawMobileSongContent() {
   if (ImGui::Button(_("Export"),fileButton)) {
     doAction(GUI_ACTION_EXPORT);
   }
-  // PocketTerm: continue the 4-per-row grid; stock starts a new line here
+  // PocketTerm: continue the menu's grid; stock starts a new line here
   if (settings.pocketTermMode) toolbarSameLine(fileButton);
   if (ImGui::Button(_("Restore Backup"),fileButton)) {
     mobileMenuOpen=false;

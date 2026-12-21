@@ -3389,6 +3389,8 @@ class FurnaceGUI {
   float mobileMenuWidth();
   int mobileMenuColumns();
   float mobileMenuTabHeight();
+  float mobileMenuSceneTabHeight();
+  int mobileMenuSceneColumns();
   float pocketTermFontSize();
   void pushBigTextFont();
   void popBigTextFont();

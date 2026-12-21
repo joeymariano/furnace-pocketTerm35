@@ -123,7 +123,7 @@ void FurnaceGUI::drawOrderButtons() {
   }
 
   // PocketTerm mode with buttons on top: big buttons on the same grid as
-  // the mobile menu (4 per row). Stock: ImGui's default size.
+  // the toolbars in the mobile menu. Stock: ImGui's default size.
   const bool bigButtons=(settings.pocketTermMode && settings.orderButtonPos==0);
   const ImVec2 buttonSize=bigButtons?toolbarButtonSize():ImVec2(0.0f,0.0f);
   if (bigButtons) buttonColumns=mobileMenuColumns();
