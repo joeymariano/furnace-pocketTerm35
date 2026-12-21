@@ -7320,17 +7320,24 @@ bool FurnaceGUI::loop() {
     }
 
     centerNextWindow(_("Error"),canvasW,canvasH);
+    sizeNextDialog();
     if (ImGui::BeginPopupModal(_("Error"),NULL,ImGuiWindowFlags_AlwaysAutoResize)) {
+      ImGui::PushFont(NULL,pocketTermFontSize());
+      if (settings.pocketTermMode) ImGui::PushTextWrapPos(dialogTextWrapPos());
       ImGui::Text(_("%s"),errorString.c_str());
-      if (ImGui::Button(_("OK"))) {
+      if (settings.pocketTermMode) ImGui::PopTextWrapPos();
+      if (ImGui::Button(_("OK"),dialogButtonSize(1))) {
         ImGui::CloseCurrentPopup();
       }
+      ImGui::PopFont();
       ImGui::EndPopup();
     }
 
     centerNextWindow(_("Warning"),canvasW,canvasH);
+    sizeNextDialog();
     if (ImGui::BeginPopupModal(_("Warning"),NULL,ImGuiWindowFlags_AlwaysAutoResize)) {
-      ImGui::PushTextWrapPos(canvasW);
+      ImGui::PushFont(NULL,pocketTermFontSize());
+      ImGui::PushTextWrapPos(dialogTextWrapPos());
       ImGui::TextUnformatted(warnString.c_str());
       ImGui::PopTextWrapPos();
 
@@ -7500,7 +7507,7 @@ bool FurnaceGUI::loop() {
             if (wc.destructive) pushDestColor();
             bool bypassShortcut=settings.warnNotePassthrough && wc.key!=ImGuiKey_Escape;
             if (!bypassShortcut) ImGui::SetNextItemShortcut(wc.key,ImGuiInputFlags_Tooltip);
-            if (ImGui::Button(_(wc.name))) {
+            if (ImGui::Button(_(wc.name),dialogButtonSize(warnChoices.size()-i))) {
               ImGui::CloseCurrentPopup();
               wc.action();
             }
@@ -7513,6 +7520,7 @@ bool FurnaceGUI::loop() {
         }
       }
 
+      ImGui::PopFont();
       ImGui::EndPopup();
     }
 

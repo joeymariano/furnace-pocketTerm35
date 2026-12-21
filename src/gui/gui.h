@@ -3438,6 +3438,9 @@ class FurnaceGUI {
   void applyPocketTermStyle(ImGuiStyle& sty);
   ImVec2 chipPickerListSize(bool fullWidth);
   ImVec2 chipPickerItemSize();
+  void sizeNextDialog();
+  float dialogTextWrapPos();
+  ImVec2 dialogButtonSize(int buttonsLeftInRow);
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();

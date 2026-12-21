@@ -565,6 +565,35 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
   sty.TabBarBorderSize=0.0f;
 }
 
+// --- dialogs ----------------------------------------------------------------
+//
+// Warning and error dialogs (e.g. "save before quitting?" after Alt+F4)
+// size themselves to their text, which left small buttons hard to tap.
+// In PocketTerm mode they span most of the screen, use 26px text, and
+// their buttons split the row evenly at the mobile menu's tab height.
+
+// Call right before ImGui::BeginPopupModal of an auto-resizing dialog.
+void FurnaceGUI::sizeNextDialog() {
+  if (!settings.pocketTermMode) return;
+  const float shareOfScreenWidth=0.9f;
+  const float width=shareOfScreenWidth*canvasW;
+  ImGui::SetNextWindowSizeConstraints(ImVec2(width,0.0f),ImVec2(width,FLT_MAX));
+}
+
+// Where the dialog's message wraps: stock wraps at the screen width (the
+// dialog grows to fit); PocketTerm wraps at the dialog's fixed edge.
+float FurnaceGUI::dialogTextWrapPos() {
+  if (!settings.pocketTermMode) return canvasW;
+  return 0.0f; // 0 = the window's right edge
+}
+
+// Size of a dialog button, given how many buttons (this one included)
+// are still to come on its row. (0,0) in stock mode: sized to the label.
+ImVec2 FurnaceGUI::dialogButtonSize(int buttonsLeftInRow) {
+  if (!settings.pocketTermMode) return ImVec2(0.0f,0.0f);
+  return ImVec2(rowItemWidth(buttonsLeftInRow),mobileMenuTabHeight());
+}
+
 // --- chip picker ------------------------------------------------------------
 //
 // The chip list (Chips "+", change chip, new song...) is 500x200px, which
