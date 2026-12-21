@@ -1446,7 +1446,13 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
       }
     }
 
-    if (ImGui::BeginTable("fmDetails",3,(ins->type==DIV_INS_ESFM)?ImGuiTableFlags_SizingStretchProp:ImGuiTableFlags_SizingStretchSame)) {
+    // PocketTerm (OPN/OPM): the algorithm picture gets a full-width row at
+    // the top, and the sliders share two columns underneath it instead of
+    // squeezing in beside it
+    const bool algorithmOwnRow=settings.pocketTermMode && (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPM);
+    if (algorithmOwnRow) drawFMAlgorithmBox(ins,fmAlgorithmBoxHeight());
+
+    if (ImGui::BeginTable("fmDetails",algorithmOwnRow?2:3,(ins->type==DIV_INS_ESFM)?ImGuiTableFlags_SizingStretchProp:ImGuiTableFlags_SizingStretchSame)) {
       String blockTxt=_("Automatic");
       if (ins->fm.block>=1) {
         blockTxt=fmt::sprintf("%d",ins->fm.block-1);
@@ -1454,7 +1460,7 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
 
       ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch,((ins->type==DIV_INS_ESFM)?0.40f:0.0f));
       ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,((ins->type==DIV_INS_ESFM)?0.25f:0.0f));
-      ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch,((ins->type==DIV_INS_ESFM)?0.35f:0.0f));
+      if (!algorithmOwnRow) ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch,((ins->type==DIV_INS_ESFM)?0.35f:0.0f));
 
       ImGui::TableNextRow();
       switch (ins->type) {
@@ -1469,17 +1475,10 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
           ImGui::TableNextColumn();
           P(CWSliderScalar(FM_NAME(FM_ALG),ImGuiDataType_U8,&ins->fm.alg,&_ZERO,&_SEVEN)); rightClickable
           P(CWSliderScalar(FM_NAME(FM_AMS),ImGuiDataType_U8,&ins->fm.ams,&_ZERO,&_THREE)); rightClickable
-          ImGui::TableNextColumn();
-          if (fmPreviewOn) {
-            drawFMPreview(ImVec2(ImGui::GetContentRegionAvail().x,48.0*dpiScale));
-            if (!fmPreviewPaused) {
-              renderFMPreview(ins,1);
-              WAKE_UP;
-            }
-          } else {
-            drawAlgorithm(ins->fm.alg,FM_ALGS_4OP,ImVec2(ImGui::GetContentRegionAvail().x,48.0*dpiScale));
+          if (!algorithmOwnRow) {
+            ImGui::TableNextColumn();
+            drawFMAlgorithmBox(ins,fmAlgorithmBoxHeight());
           }
-          kvsConfig(ins);
           break;
         case DIV_INS_OPZ:
           ImGui::TableNextColumn();

@@ -484,6 +484,67 @@ ImGuiChildFlags FurnaceGUI::waveGenChildFlags() {
   return ImGuiChildFlags_AutoResizeY;
 }
 
+// --- slider labels ---------------------------------------------------------
+//
+// A slider's label sits to its right, in whatever room the slider leaves
+// (about a third of the space). With 26px text long labels such as
+// "Feedback" get cut off. In PocketTerm mode a label that doesn't fit
+// beside its slider goes on its own line above it, and the slider takes
+// the whole width. Used by CWSliderScalar, so every such slider in
+// Furnace follows the same rule.
+
+// Returns the label to hand to ImGui: the same one, or (after drawing the
+// label above) a copy in hiddenLabel that ImGui won't draw again.
+const char* FurnaceGUI::fitSliderLabel(const char* label, String& hiddenLabel) {
+  if (!settings.pocketTermMode) return label;
+
+  // the caller chose a width itself: leave its layout alone
+  if (GImGui->NextItemData.HasFlags & ImGuiNextItemDataFlags_HasWidth) return label;
+
+  // nothing to show (e.g. "##WGShape")
+  const char* labelEnd=ImGui::FindRenderedTextEnd(label);
+  if (labelEnd==label) return label;
+
+  const float labelWidth=ImGui::CalcTextSize(label,labelEnd).x;
+  const float sliderWidth=ImGui::CalcItemWidth();
+  const float rest=ImGui::GetContentRegionAvail().x;
+  const float gap=ImGui::GetStyle().ItemInnerSpacing.x;
+  if (sliderWidth+gap+labelWidth<=rest) return label; // fits beside
+
+  ImGui::TextUnformatted(label,labelEnd);
+  ImGui::SetNextItemWidth(rest);
+  hiddenLabel="##";
+  hiddenLabel+=label;
+  return hiddenLabel.c_str();
+}
+
+// --- FM instrument editor ---------------------------------------------------
+
+// The algorithm picture (or the FM preview, when switched to it) with its
+// tap/hold handling. Stock: 48px tall beside the sliders. PocketTerm: a
+// row of its own at the top (see insTabFM), as tall as a share of the
+// screen so the operator boxes are easy to read.
+static const float fmAlgorithmShareOfScreen=0.15f; // of canvasH, about 72px
+
+float FurnaceGUI::fmAlgorithmBoxHeight() {
+  if (!settings.pocketTermMode) return 48.0f*dpiScale;
+  return fmAlgorithmShareOfScreen*canvasH;
+}
+
+void FurnaceGUI::drawFMAlgorithmBox(DivInstrument* ins, float height) {
+  const ImVec2 size(ImGui::GetContentRegionAvail().x,height);
+  if (fmPreviewOn) {
+    drawFMPreview(size);
+    if (!fmPreviewPaused) {
+      renderFMPreview(ins,1);
+      WAKE_UP;
+    }
+  } else {
+    drawAlgorithm(ins->fm.alg,FM_ALGS_4OP,size);
+  }
+  kvsConfig(ins); // taps on the picture: TL scaling, preview toggle
+}
+
 // --- touch input ----------------------------------------------------------
 //
 // Furnace hands finger events to ImGui as mouse events. Stock Furnace

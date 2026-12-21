@@ -472,6 +472,8 @@ void FurnaceGUI::VerticalText(float maxSize, bool centered, const char* fmt, ...
 
 bool FurnaceGUI::CWSliderScalar(const char* label, ImGuiDataType data_type, void* p_data, const void* p_min, const void* p_max, const char* format, ImGuiSliderFlags flags) {
   flags^=ImGuiSliderFlags_AlwaysClamp;
+  String hiddenLabel;
+  label=fitSliderLabel(label,hiddenLabel); // PocketTerm: label above if it won't fit beside
   if (ImGui::SliderScalar(label,data_type,p_data,p_min,p_max,format,flags)) {
     return true;
   }

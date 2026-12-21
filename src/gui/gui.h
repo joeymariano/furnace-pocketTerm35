@@ -3429,6 +3429,9 @@ class FurnaceGUI {
   float waveSizeInputWidth(bool isLastInput);
   float waveViewHeight(float leftoverHeight);
   ImGuiChildFlags waveGenChildFlags();
+  const char* fitSliderLabel(const char* label, String& hiddenLabel);
+  void drawFMAlgorithmBox(DivInstrument* ins, float height);
+  float fmAlgorithmBoxHeight();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();
