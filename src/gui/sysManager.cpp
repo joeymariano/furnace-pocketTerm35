@@ -176,27 +176,47 @@ void FurnaceGUI::drawSysManager() {
     }
 
     if (e->song.systemLen<DIV_MAX_CHIPS) {
-      ImGui::Button(ICON_FA_PLUS "##SysAdd");
-      if (ImGui::BeginPopupContextItem("SysPickerA",ImGuiPopupFlags_MouseButtonLeft)) {
-        DivSystem picked=systemPicker(false);
-        if (picked!=DIV_SYSTEM_NULL) {
-          if (!e->addSystem(picked)) {
-            showError(fmt::sprintf(_("cannot add chip! (%s)"),e->getLastError()));
-          } else {
-            MARK_MODIFIED;
-            recalcTimestamps=true;
-          }
-          if (e->song.autoSystem) {
-            autoDetectSystem();
-          }
-          updateWindowTitle();
-          updateROMExportAvail();
-          ImGui::CloseCurrentPopup();
+      // adds the chip picked from the list; false if none was picked yet
+      auto addPickedChip=[this](DivSystem picked) {
+        if (picked==DIV_SYSTEM_NULL) return false;
+        if (!e->addSystem(picked)) {
+          showError(fmt::sprintf(_("cannot add chip! (%s)"),e->getLastError()));
+        } else {
+          MARK_MODIFIED;
+          recalcTimestamps=true;
         }
-        if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
-          ImGui::CloseCurrentPopup();
+        if (e->song.autoSystem) {
+          autoDetectSystem();
         }
-        ImGui::EndPopup();
+        updateWindowTitle();
+        updateROMExportAvail();
+        return true;
+      };
+
+      if (settings.pocketTermMode) {
+        // PocketTerm: the chip list opens in this window, under the + button,
+        // instead of as a pop-up
+        if (pocketTermToggleButton(ICON_FA_PLUS "##SysAdd",chipPickerInWindowOpen,ImVec2(0.0f,0.0f))) {
+          chipPickerInWindowOpen=!chipPickerInWindowOpen;
+          // scroll so the + button is at the top and the list fills the rest
+          if (chipPickerInWindowOpen) ImGui::SetScrollFromPosY(ImGui::GetItemRectMin().y-ImGui::GetWindowPos().y,0.0f);
+        }
+        if (chipPickerInWindowOpen) {
+          if (addPickedChip(systemPicker(true)) || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            chipPickerInWindowOpen=false;
+          }
+        }
+      } else {
+        ImGui::Button(ICON_FA_PLUS "##SysAdd");
+        if (ImGui::BeginPopupContextItem("SysPickerA",ImGuiPopupFlags_MouseButtonLeft)) {
+          if (addPickedChip(systemPicker(false))) {
+            ImGui::CloseCurrentPopup();
+          }
+          if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            ImGui::CloseCurrentPopup();
+          }
+          ImGui::EndPopup();
+        }
       }
     }
     ImGui::PopFont();

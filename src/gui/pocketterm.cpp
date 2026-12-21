@@ -565,6 +565,41 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
   sty.TabBarBorderSize=0.0f;
 }
 
+// --- chip picker ------------------------------------------------------------
+//
+// The chip list (Chips "+", change chip, new song...) is 500x200px, which
+// at 26px makes the pop-up wider than the screen. In PocketTerm mode it
+// fills the space it has instead: in a window (Chips "+") the rest of the
+// window, with at least a share of the screen; in a pop-up the area beside
+// the play strip, so ImGui can keep the whole pop-up on screen.
+static const float chipPickerMinShareOfScreen=0.5f; // of canvasH
+
+ImVec2 FurnaceGUI::chipPickerListSize(bool fullWidth) {
+  if (!settings.pocketTermMode) {
+    return ImVec2(fullWidth?ImGui::GetContentRegionAvail().x:500.0f*dpiScale,200.0f*dpiScale);
+  }
+  const ImVec2 avail=ImGui::GetContentRegionAvail();
+  if (fullWidth) {
+    // in a window: down to the bottom, or taller (the window scrolls)
+    return ImVec2(avail.x,MAX(avail.y,chipPickerMinShareOfScreen*canvasH));
+  }
+
+  // in a pop-up: the area beside the strip, minus the pop-up's padding and
+  // the gap ImGui keeps between a pop-up and the screen edge
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const ImVec2 area=sceneArea().GetSize();
+  return ImVec2(
+    area.x-2.0f*(style.WindowPadding.x+style.DisplaySafeAreaPadding.x),
+    area.y-ImGui::GetCursorPosY()-style.WindowPadding.y-2.0f*style.DisplaySafeAreaPadding.y
+  );
+}
+
+// Each chip in the list: as wide as the list (stock: 500px).
+ImVec2 FurnaceGUI::chipPickerItemSize() {
+  if (!settings.pocketTermMode) return ImVec2(500.0f*dpiScale,0.0f);
+  return ImVec2(0.0f,0.0f);
+}
+
 // --- touch input ----------------------------------------------------------
 //
 // Furnace hands finger events to ImGui as mouse events. Stock Furnace

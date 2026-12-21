@@ -1935,6 +1935,7 @@ class FurnaceGUI {
   bool sampleToolGroupWasSkipping=false;
   std::deque<PocketTermTouchEvent> touchQueue; // PocketTerm: finger events for ImGui
   bool touchQueuedDown=false; // last press/release put in touchQueue was a press
+  bool chipPickerInWindowOpen=false; // PocketTerm: chip list open under Chips' + button
   ImVec2 mobileEditButtonPos, mobileEditButtonSize;
   const int* curSysSection;
   DivInstrumentFM opllPreview;
@@ -3435,6 +3436,8 @@ class FurnaceGUI {
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
   float fmAlgorithmBoxHeight();
   void applyPocketTermStyle(ImGuiStyle& sty);
+  ImVec2 chipPickerListSize(bool fullWidth);
+  ImVec2 chipPickerItemSize();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
   void drawGrooves();
