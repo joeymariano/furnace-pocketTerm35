@@ -554,6 +554,15 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
   // tabs that don't fit used to shrink until their labels were cut off
   // ("OP1 ..."); now they keep their full labels and the tab bar scrolls
   sty.TabMinWidthShrink=FLT_MAX;
+
+  // flat look: controls, the pencil's circles, windows, pop-ups and panels
+  // stand out by their fill color alone, without outlines
+  sty.FrameBorderSize=0.0f;
+  sty.WindowBorderSize=0.0f;
+  sty.ChildBorderSize=0.0f;
+  sty.PopupBorderSize=0.0f;
+  sty.TabBorderSize=0.0f;
+  sty.TabBarBorderSize=0.0f;
 }
 
 // --- touch input ----------------------------------------------------------
