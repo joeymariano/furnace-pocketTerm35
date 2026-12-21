@@ -74,9 +74,10 @@ int FurnaceGUI::mobileMenuSceneColumns() {
   return mobileMenuColumns();
 }
 
-// Height of the scene tabs (Pattern, Orders, Ins...) at the top of the
-// mobile menu. In PocketTerm mode it follows the screen height so the
-// tabs stay finger-sized at any resolution.
+// Height of the big PocketTerm buttons: toolbars (see mobileMenuColumns),
+// dialog buttons, the Other screen. Stock Furnace uses it for the scene
+// tabs too. In PocketTerm mode it follows the screen height so the
+// buttons stay finger-sized at any resolution.
 float FurnaceGUI::mobileMenuTabHeight() {
   if (settings.pocketTermMode) {
     const float shareOfScreenHeight=0.1f; // about 48px on a 480px screen
@@ -589,7 +590,7 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
 // Warning and error dialogs (e.g. "save before quitting?" after Alt+F4)
 // size themselves to their text, which left small buttons hard to tap.
 // In PocketTerm mode they span most of the screen, use 26px text, and
-// their buttons split the row evenly at the mobile menu's tab height.
+// their buttons split the row evenly, as tall as the toolbar buttons.
 
 // Call right before ImGui::BeginPopupModal of an auto-resizing dialog.
 void FurnaceGUI::sizeNextDialog() {
