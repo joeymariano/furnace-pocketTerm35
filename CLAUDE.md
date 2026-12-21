@@ -58,14 +58,19 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
 
 **Next time, start here:**
-1. **Committed, not built yet** (build, then Joey checks on the device):
-   - Hidden "dev260" watermark (`gui.cpp`, the `DIV_UNSTABLE` block).
-   - Reliable taps (`pocketterm.cpp`, "touch input"): finger events reach ImGui a step at a time (move, then press on the next frame, then the pointer leaves after the release). This fixes tabs that needed two taps: ImGui only presses an overlap-allowed item (tabs) if the pointer was over it the frame before. Taps reach Furnace as mouse clicks through XWayland too (the Goodix touch screen shows up as both), so left-button mouse events use the same queue, and a press while already pressed is dropped. **Tested by Joey 2026-12-20: tabs work on the first tap.** Tooltips are hidden in PocketTerm mode. A tap may wobble 12px (was 4px) before it counts as a scroll.
-   - Wave screen: 26px, header on rows (wave number + Open/Save/To sample; Steps/Lines/Generator; Width/Height), generator under the waveform, drawing no longer scrolls the window.
-2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (e.g. the faint mute/solo icons in the pattern header).
+1. **Built and on the device (2026-12-21):**
+   - Committed earlier, still to check on the device: hidden "dev260" watermark; Wave screen (26px, header on rows, generator under the waveform). Reliable taps were tested by Joey (tabs work on the first tap); tooltips are hidden and a tap may wobble 12px before it scrolls.
+   - FM editor: algorithm picture on its own row at the top (15% of the screen height), sliders below; a slider label that doesn't fit beside its slider goes above it (`fitSliderLabel`, used by every `CWSliderScalar`).
+   - Theme: more contrast, every color from the Dracula table (basic colors off in PocketTerm builds): gray controls, purple for selected/on, pink and green grabs.
+   - Tabs keep their full labels and the tab bar scrolls (`TabMinWidthShrink`).
+   - No outlines anywhere in PocketTerm mode (buttons, pencil circles, windows, pop-ups, panels). Furnace's "frame borders" setting does nothing in PocketTerm mode. Table grid lines stay.
+   - Chips "+" reveals the chip list inside the Chips window, under the button (no pop-up). The change-chip (eject) pop-up is still a pop-up, sized to fit beside the play strip.
+   - Warning and error dialogs (e.g. Alt+F4 "save before quitting?"): 90% of the screen wide, 26px, buttons split the row. **Tested by Joey: works.** The "Erase" (clear song) dialog still has small buttons.
+   - Pi desktop (not in git, in `~/.config/labwc/rc.xml`, backup `rc.xml.before-firefox`): Firefox and Audacity (installed 2026-12-21) open in full screen via labwc window rules; F11 leaves Firefox's, Audacity quits with File → Exit. Reload labwc with `kill -HUP $(pidof labwc)`.
+2. Joey to check on the device: octave badge, Del behavior, Song and Other screens, Dracula colors (the mute/solo icons in the pattern header are still faint: brighten them?).
 3. Check stock Furnace with PocketTerm mode **off** (not done this round).
 4. Version the device config: copy `furnace.cfg` (at least the key bindings above) into `tools/pocketterm/`, with a restore step.
-5. Open ideas: Patchbay tab options may be cut off at 26px; touch tooltips (e.g. "Remove order") pop up where the finger was, maybe turn them off in PocketTerm mode; Other screen is 3 per row (labels too long for 4), could shrink only long labels instead.
+5. Open ideas: Patchbay tab options may be cut off at 26px; Other screen is 3 per row (labels too long for 4), could shrink only long labels instead.
 
 ## Later (parked work)
 
