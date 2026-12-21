@@ -36,7 +36,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - **Fill the available space.** Controls stretch to the edges of their area, not sit at their minimum size with empty space beside them.
 - **Responsive over hard-coded.** Sizes come from the screen or the area they're in (e.g. a share of `canvasH`, or the available width split evenly), not fixed pixel counts. Named constants for the shares.
 - **Nothing cut off.** Rows that don't fit wrap to a new line instead of running off the right edge.
-- **Consistent grid.** Related buttons share one size and line up, e.g. the mobile menu's scene tabs and toolbar are both 4 per row at the same size.
+- **Consistent grid.** Related buttons share one size and line up: every toolbar (instrument/wave/sample lists, Orders, Song's file buttons) is 4 per row (`mobileMenuColumns`); the `>` menu's scene buttons are 3 per row and taller (`mobileMenuSceneColumns`, `mobileMenuSceneTabHeight`).
 - **Mobile menu collapse rule:** a button in the `>` menu closes the menu only if its result appears outside the menu (e.g. a scene tab like Pattern or Ins). Song and Other also get their own screens to the right, so every scene tab closes the menu. If the action happens inside the menu (e.g. the instrument toolbar), the menu stays open.
 - **Text size:** pattern editor 26px (`patFontSize=26`, a device setting); mobile menu buttons 26px (in `pocketterm.cpp`). Furnace's ImGui (1.92) renders any font size crisply via `ImGui::PushFont(NULL,size)`.
 - Furnace's global "UI scaling" setting did **not** give a good result on the device; prefer targeted, responsive layout changes.
@@ -44,7 +44,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 ## Status (where we left off, 2026-12-20)
 
 **Done in PocketTerm mode** (all on branch `pocketterm`, built and running on the device):
-- Mobile menu: fills the width, 4 buttons per row, 26px text; every scene tab closes the menu.
+- Mobile menu: fills the width, 26px text; scene buttons 3 per row and taller (12% of the screen height), toolbars 4 per row; no line or placeholder text under the scene buttons; every scene tab closes the menu.
 - Left play strip fills the screen height. Pencil buttons fly out into a 3x3 grid of circles.
 - Screens at 26px with big controls: Instrument (FM operators in two rows), Orders (big buttons on top; typed numbers move right, then to the next row), Sample (tool groups and Info/Rate/Loop tabs, roomy waveform, own Select row), Song and Other (own screens instead of inside the menu), Channels, Chips, Mixer (wider sliders).
 - Empty "Open or Create New" screens and the Create New chip list: double-size text, list opens under its button.
@@ -58,7 +58,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
 
 **Next time, start here:**
-1. **Built and on the device (2026-12-21):**
+1. **Built and on the device, pushed (2026-12-21):**
    - Committed earlier, still to check on the device: hidden "dev260" watermark; Wave screen (26px, header on rows, generator under the waveform). Reliable taps were tested by Joey (tabs work on the first tap); tooltips are hidden and a tap may wobble 12px before it scrolls.
    - FM editor: algorithm picture on its own row at the top (15% of the screen height), sliders below; a slider label that doesn't fit beside its slider goes above it (`fitSliderLabel`, used by every `CWSliderScalar`).
    - Theme: more contrast, every color from the Dracula table (basic colors off in PocketTerm builds): gray controls, purple for selected/on, pink and green grabs.
