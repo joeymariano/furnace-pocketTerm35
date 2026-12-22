@@ -446,44 +446,49 @@ void FurnaceGUI::drawMobileControls() {
       ImVec2 buttonSize=ImGui::GetContentRegionAvail();
       buttonSize.y=mobileMenuSceneTabHeight();
 
-      if (ImGui::Button(_("Pattern"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_PATTERN);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Orders"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_ORDERS);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Ins"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_INSTRUMENT);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Wave"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_WAVETABLE);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Sample"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_SAMPLE);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Song"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_SONG);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Channels"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_CHANNELS);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Chips"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_CHIPS);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Mixer"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_MIXER);
-      }
-      ImGui::TableNextColumn();
-      if (ImGui::Button(_("Other"),buttonSize)) {
-        selectMobileScene(GUI_SCENE_OTHER);
+      // PocketTerm: its own button order (see drawPocketTermSceneButtons)
+      if (settings.pocketTermMode) {
+        drawPocketTermSceneButtons(buttonSize);
+      } else {
+        if (ImGui::Button(_("Pattern"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_PATTERN);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Orders"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_ORDERS);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Ins"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_INSTRUMENT);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Wave"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_WAVETABLE);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Sample"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_SAMPLE);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Song"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_SONG);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Channels"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_CHANNELS);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Chips"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_CHIPS);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Mixer"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_MIXER);
+        }
+        ImGui::TableNextColumn();
+        if (ImGui::Button(_("Other"),buttonSize)) {
+          selectMobileScene(GUI_SCENE_OTHER);
+        }
       }
       ImGui::EndTable();
     }

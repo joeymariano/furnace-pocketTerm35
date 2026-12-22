@@ -3408,6 +3408,7 @@ class FurnaceGUI {
   ImVec2 toolbarButtonSize();
   void toolbarSameLine(const ImVec2& buttonSize);
   void selectMobileScene(FurnaceGUIMobileScenes scene);
+  void drawPocketTermSceneButtons(const ImVec2& buttonSize);
   void drawMobileSongContent();
   void drawMobileOtherContent();
   void drawMenuScene();

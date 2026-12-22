@@ -164,6 +164,38 @@ void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
   mobileMenuOpen=false;
 }
 
+// The scene buttons of the > menu in PocketTerm mode, in Joey's working
+// order: song setup first, then the screens used while writing, then the
+// rest. Called inside the "SceneSel" table with the first cell already
+// open; each button after the first moves on to the next cell.
+void FurnaceGUI::drawPocketTermSceneButtons(const ImVec2& buttonSize) {
+  struct SceneButton {
+    const char* label;
+    FurnaceGUIMobileScenes scene;
+  };
+  const SceneButton sceneButtons[]={
+    {_("Song"),     GUI_SCENE_SONG},
+    {_("Channels"), GUI_SCENE_CHANNELS},
+    {_("Chips"),    GUI_SCENE_CHIPS},
+    {_("Orders"),   GUI_SCENE_ORDERS},
+    {_("Pattern"),  GUI_SCENE_PATTERN},
+    {_("Ins"),      GUI_SCENE_INSTRUMENT},
+    {_("Sample"),   GUI_SCENE_SAMPLE},
+    {_("Wave"),     GUI_SCENE_WAVETABLE},
+    {_("Mixer"),    GUI_SCENE_MIXER},
+    {_("Other"),    GUI_SCENE_OTHER},
+  };
+
+  bool firstButton=true;
+  for (const SceneButton& button: sceneButtons) {
+    if (!firstButton) ImGui::TableNextColumn();
+    firstButton=false;
+    if (ImGui::Button(button.label,buttonSize)) {
+      selectMobileScene(button.scene);
+    }
+  }
+}
+
 // --- floating pencil (mobile edit) buttons ---------------------------------
 //
 // Stock Furnace fans the 8 edit buttons out in a ring around the pencil.
