@@ -624,6 +624,11 @@ const char* FurnaceGUI::fitSliderLabel(const char* label, String& hiddenLabel) {
   const float gap=ImGui::GetStyle().ItemInnerSpacing.x;
   if (sliderWidth+gap+labelWidth<=rest) return label; // fits beside
 
+  // In a table, ImGui gives a cell's first line the text offset of the
+  // previous cell's last line ("FIXME-TABLE" in imgui_tables.cpp). After a
+  // slider that offset is its frame padding, which pushed this label down,
+  // so labels in neighbouring cells didn't line up. Start it at the top.
+  GImGui->CurrentWindow->DC.CurrLineTextBaseOffset=0.0f;
   ImGui::TextUnformatted(label,labelEnd);
   ImGui::SetNextItemWidth(rest);
   hiddenLabel="##";
@@ -1253,38 +1258,6 @@ void FurnaceGUI::drawTabBarArrows(const char* id) {
   tabArrowButton(bar,previous,ICON_FA_CHEVRON_LEFT,true,"##TabPrevious",size);
   ImGui::SameLine();
   tabArrowButton(bar,next,ICON_FA_CHEVRON_RIGHT,false,"##TabNext",size);
-}
-
-// --- channels screen ---------------------------------------------------------
-//
-// Stock Furnace swaps two channels by dragging one channel's four-way
-// arrow onto another's. On the touch screen a drag scrolls instead, so in
-// PocketTerm mode it takes two taps: the first picks a channel (its
-// button lights up), the second swaps the picked channel with this one.
-// Tapping the picked channel again lets it go. Holding Shift on the
-// second tap copies the channel's contents instead, like Shift-drag.
-void FurnaceGUI::channelSwapButton(int chan) {
-  const bool picked=(chanToMove==chan);
-  const String label=fmt::sprintf(ICON_FA_ARROWS "##ChanSwap%d",chan);
-  if (!pocketTermToggleButton(label.c_str(),picked,ImVec2(0.0f,0.0f))) return;
-
-  if (picked) {
-    chanToMove=-1;
-    return;
-  }
-  if (chanToMove<0) {
-    chanToMove=chan;
-    return;
-  }
-
-  const bool copy=(ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift));
-  if (copy) {
-    e->copyChannelP(chanToMove,chan);
-  } else {
-    e->swapChannelsP(chanToMove,chan);
-  }
-  MARK_MODIFIED;
-  chanToMove=-1;
 }
 
 // --- small buttons ------------------------------------------------------------

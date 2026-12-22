@@ -77,34 +77,35 @@ void FurnaceGUI::drawChannels() {
           ImGui::SetTooltip(_("Show in per-channel oscilloscope"));
         }
         ImGui::TableNextColumn();
-        // PocketTerm: tap to pick, tap another to swap (a touch drag scrolls)
-        if (settings.pocketTermMode) {
-          channelSwapButton(i);
-        } else if (ImGui::Button(ICON_FA_ARROWS)) {
-        }
-        if (ImGui::BeginDragDropSource()) {
-          chanToMove=i;
-          ImGui::SetDragDropPayload("FUR_CHAN",NULL,0,ImGuiCond_Once);
-          ImGui::Button(ICON_FA_ARROWS "##ChanDrag");
-          ImGui::EndDragDropSource();
-        } else if (ImGui::IsItemHovered()) {
-          ImGui::SetTooltip(_("%s #%d\n(drag to swap channels)\n(Shift-drag to copy channel contents)"),e->getSystemName(e->song.sysOfChan[i]),e->song.dispatchChanOfChan[i]);
-        }
-        if (ImGui::BeginDragDropTarget()) {
-          const ImGuiPayload* dragItem=ImGui::AcceptDragDropPayload("FUR_CHAN");
-          if (dragItem!=NULL) {
-            if (dragItem->IsDataType("FUR_CHAN")) {
-              if (chanToMove!=i && chanToMove>=0) {
-                if (ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift))
-                  e->copyChannelP(chanToMove,i);
-                else
-                  e->swapChannelsP(chanToMove,i);
-                MARK_MODIFIED;
-              }
-              chanToMove=-1;
-            }
+        // PocketTerm: no swap arrow (dragging it can't work: a touch drag
+        // scrolls), so this cell stays empty
+        if (!settings.pocketTermMode) {
+          if (ImGui::Button(ICON_FA_ARROWS)) {
           }
-          ImGui::EndDragDropTarget();
+          if (ImGui::BeginDragDropSource()) {
+            chanToMove=i;
+            ImGui::SetDragDropPayload("FUR_CHAN",NULL,0,ImGuiCond_Once);
+            ImGui::Button(ICON_FA_ARROWS "##ChanDrag");
+            ImGui::EndDragDropSource();
+          } else if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip(_("%s #%d\n(drag to swap channels)\n(Shift-drag to copy channel contents)"),e->getSystemName(e->song.sysOfChan[i]),e->song.dispatchChanOfChan[i]);
+          }
+          if (ImGui::BeginDragDropTarget()) {
+            const ImGuiPayload* dragItem=ImGui::AcceptDragDropPayload("FUR_CHAN");
+            if (dragItem!=NULL) {
+              if (dragItem->IsDataType("FUR_CHAN")) {
+                if (chanToMove!=i && chanToMove>=0) {
+                  if (ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift))
+                    e->copyChannelP(chanToMove,i);
+                  else
+                    e->swapChannelsP(chanToMove,i);
+                  MARK_MODIFIED;
+                }
+                chanToMove=-1;
+              }
+            }
+            ImGui::EndDragDropTarget();
+          }
         }
         ImGui::TableNextColumn();
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);

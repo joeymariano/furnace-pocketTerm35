@@ -1119,7 +1119,8 @@ void FurnaceGUI::drawSampleList(bool asChild) {
 
     if (buttonSpace>=2.0f) {
       // add
-      if (ImGui::Button(ICON_FA_FILE "##SampleAdd",toolbarButton)) {
+      // PocketTerm: a + like the instrument and wave lists
+      if (ImGui::Button(settings.pocketTermMode?(ICON_FA_PLUS "##SampleAdd"):(ICON_FA_FILE "##SampleAdd"),toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_ADD);
       }
       if (ImGui::IsItemHovered()) {

@@ -3283,6 +3283,9 @@ class FurnaceGUI {
 
   void insTabFMModernHeader(DivInstrument* ins);
   void insTabFM(DivInstrument* ins);
+  void insTabFMPocketTermOperator(DivInstrument* ins, DivInstrumentFM::Operator& op, int opIndex);
+  // PocketTerm: the FM envelope sliders are this many finger sizes tall
+  static constexpr float pocketTermEnvelopeSliderShare=2.5f;
   void insTabWavetable(DivInstrument* ins);
   void insTabSample(DivInstrument* ins);
   void handleMacroMenu(DivInstrument* ins);
@@ -3444,7 +3447,6 @@ class FurnaceGUI {
   void applyFingerSizeStyle();
   bool beginTabBar(const char* id, ImGuiTabBarFlags flags=0);
   void drawTabBarArrows(const char* id);
-  void channelSwapButton(int chan);
   bool smallButton(const char* label);
   float macroLeftColumnWidth(float labelWidth);
   float mixerChipWidth(float stockWidth);

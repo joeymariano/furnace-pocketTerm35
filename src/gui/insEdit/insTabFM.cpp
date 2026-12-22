@@ -1176,15 +1176,14 @@ void FurnaceGUI::drawFMPreview(const ImVec2& size) {
 #define CENTER_TEXT_20(text) \
   ImGui::SetCursorPosX(ImGui::GetCursorPosX()+0.5*(20.0f*dpiScale-ImGui::CalcTextSize(text).x));
 
-#define CENTER_TEXT_OVER(text,width) \
-  ImGui::SetCursorPosX(ImGui::GetCursorPosX()+0.5*((width)-ImGui::CalcTextSize(text).x));
-
 #define TOOLTIP_TEXT(text) \
   if (ImGui::IsItemHovered()) { \
     ImGui::SetTooltip("%s", text); \
   }
 
+// PocketTerm: no swap arrow (a touch drag scrolls instead of dragging)
 #define OP_DRAG_POINT \
+  if (!settings.pocketTermMode) { \
   if (ImGui::Button(ICON_FA_ARROWS)) { \
   } \
   if (ImGui::BeginDragDropSource()) { \
@@ -1229,6 +1228,7 @@ void FurnaceGUI::drawFMPreview(const ImVec2& size) {
       } \
     } \
     ImGui::EndDragDropTarget(); \
+  } \
   }
 
 void FurnaceGUI::insTabFMModernHeader(DivInstrument* ins) {
@@ -2410,6 +2410,15 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
             }
           }
 
+          // PocketTerm: OPN/OPM operators get a layout of their own, made
+          // for the small screen (insTabFMPocketTermOperator, end of file)
+          if (settings.pocketTermMode && (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPM)) {
+            insTabFMPocketTermOperator(ins,op,i);
+            if (settings.separateFMColors) popAccentColors();
+            ImGui::PopID();
+            continue;
+          }
+
           ImGui::Dummy(ImVec2(dpiScale,dpiScale));
           if (ins->type==DIV_INS_OPL_DRUMS) {
             snprintf(tempID,1024,"%s",oplDrumNames[i]);
@@ -2461,20 +2470,25 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
           bool susOn=op.sus; // yawn
           unsigned char ssgEnv=op.ssgEnv&7;
 
-          // PocketTerm mode: the envelope sliders (AR, DR, SL, D2R, RR) get a
-          // full-width row of their own, and SSG-EG/params, the envelope graph
-          // and TL share the row below. Stock: all four side by side.
-          const bool envSlidersOwnRow=settings.pocketTermMode;
-          float envSliderWidth=20.0f*dpiScale;
-          float envSliderHeight=sliderHeight;
-          if (envSlidersOwnRow) {
-            envSliderHeight=sliderHeight*0.75f; // shorter, since they now have a row to themselves
-            // with bigger text the SSG-EG picture can run out of room: keep it visible
-            waveHeight=MAX(waveHeight,ImGui::GetFrameHeight()*1.5f);
-          }
+          ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,oldPadding);
+          if (ImGui::BeginTable("opParams",4,ImGuiTableFlags_BordersInnerV)) {
+            ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
+            ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
+            ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
 
-          // headers of the SSG-EG/waveform, envelope and TL columns
-          auto drawOpColumnHeaders=[&]() {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            float textY=ImGui::GetCursorPosY();
+            if (ins->type==DIV_INS_ESFM) {
+              CENTER_TEXT_20(ESFM_SHORT_NAME(ESFM_DELAY));
+              ImGui::TextUnformatted(ESFM_SHORT_NAME(ESFM_DELAY));
+              TOOLTIP_TEXT(ESFM_LONG_NAME(ESFM_DELAY));
+            } else {
+              CENTER_TEXT_20(FM_SHORT_NAME(FM_AR));
+              ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
+              TOOLTIP_TEXT(FM_NAME(FM_AR));
+            }
             ImGui::TableNextColumn();
             if (ins->type==DIV_INS_FM) {
               ImGui::Text(_("SSG-EG"));
@@ -2484,65 +2498,31 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
             ImGui::TableNextColumn();
             ImGui::Text(_("Envelope"));
             ImGui::TableNextColumn();
-          };
-
-          ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,oldPadding);
-          if (ImGui::BeginTable(envSlidersOwnRow?"opEnvSliders":"opParams",envSlidersOwnRow?1:4,ImGuiTableFlags_BordersInnerV)) {
-            if (envSlidersOwnRow) {
-              ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch);
-            } else {
-              ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
-              ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
-              ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
-              ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
-            }
-
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            float textY=ImGui::GetCursorPosY();
-            if (envSlidersOwnRow) {
-              // spread the sliders across the whole row: AR, DR, SL, RR,
-              // plus D2R on OPN/OPM/OPZ and delay on ESFM
-              int sliderCount=4;
-              if (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPZ || ins->type==DIV_INS_OPM) sliderCount++;
-              if (ins->type==DIV_INS_ESFM) sliderCount++;
-              envSliderWidth=rowItemWidth(sliderCount);
-            }
-            if (ins->type==DIV_INS_ESFM) {
-              CENTER_TEXT_OVER(ESFM_SHORT_NAME(ESFM_DELAY),envSliderWidth);
-              ImGui::TextUnformatted(ESFM_SHORT_NAME(ESFM_DELAY));
-              TOOLTIP_TEXT(ESFM_LONG_NAME(ESFM_DELAY));
-            } else {
-              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_AR),envSliderWidth);
-              ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
-              TOOLTIP_TEXT(FM_NAME(FM_AR));
-            }
-            if (!envSlidersOwnRow) drawOpColumnHeaders();
 
             // A/D/S/R
             ImGui::TableNextColumn();
 
             if (ins->type==DIV_INS_ESFM) {
               opE.delay&=7;
-              P(CWVSliderScalar("##DELAY",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&opE.delay,&_ZERO,&_SEVEN)); rightClickable
+              P(CWVSliderScalar("##DELAY",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&opE.delay,&_ZERO,&_SEVEN)); rightClickable
               ImGui::SameLine();
             }
 
             op.ar&=maxArDr;
             float textX_AR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##AR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.ar,&maxArDr,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##AR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.ar,&maxArDr,&_ZERO)); rightClickable
 
             ImGui::SameLine();
             op.dr&=maxArDr;
             float textX_DR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##DR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.dr,&maxArDr,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##DR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.dr,&maxArDr,&_ZERO)); rightClickable
 
             float textX_SL=0.0f;
             if (settings.susPosition==0) {
               ImGui::SameLine();
               op.sl&=15;
               textX_SL=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##SL",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##SL",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
             }
 
             float textX_D2R=0.0f;
@@ -2550,19 +2530,19 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
               ImGui::SameLine();
               op.d2r&=31;
               textX_D2R=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##D2R",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.d2r,&_THIRTY_ONE,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##D2R",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.d2r,&_THIRTY_ONE,&_ZERO)); rightClickable
             }
 
             ImGui::SameLine();
             op.rr&=15;
             float textX_RR=ImGui::GetCursorPosX();
-            P(CWVSliderScalar("##RR",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.rr,&_FIFTEEN,&_ZERO)); rightClickable
+            P(CWVSliderScalar("##RR",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.rr,&_FIFTEEN,&_ZERO)); rightClickable
 
             if (settings.susPosition>0) {
               ImGui::SameLine();
               op.sl&=15;
               textX_SL=ImGui::GetCursorPosX();
-              P(CWVSliderScalar("##SL",ImVec2(envSliderWidth,envSliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
+              P(CWVSliderScalar("##SL",ImVec2(20.0f*dpiScale,sliderHeight),ImGuiDataType_U8,&op.sl,&_FIFTEEN,&_ZERO)); rightClickable
             }
 
             ImVec2 prevCurPos=ImGui::GetCursorPos();
@@ -2570,49 +2550,35 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
             // labels
             if (ins->type==DIV_INS_ESFM) {
               ImGui::SetCursorPos(ImVec2(textX_AR,textY));
-              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_AR),envSliderWidth);
+              CENTER_TEXT_20(FM_SHORT_NAME(FM_AR));
               ImGui::TextUnformatted(FM_SHORT_NAME(FM_AR));
               TOOLTIP_TEXT(FM_NAME(FM_AR));
             }
 
             ImGui::SetCursorPos(ImVec2(textX_DR,textY));
-            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_DR),envSliderWidth);
+            CENTER_TEXT_20(FM_SHORT_NAME(FM_DR));
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_DR));
             TOOLTIP_TEXT(FM_NAME(FM_DR));
 
             ImGui::SetCursorPos(ImVec2(textX_SL,textY));
-            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_SL),envSliderWidth);
+            CENTER_TEXT_20(FM_SHORT_NAME(FM_SL));
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_SL));
             TOOLTIP_TEXT(FM_NAME(FM_SL));
 
             ImGui::SetCursorPos(ImVec2(textX_RR,textY));
-            CENTER_TEXT_OVER(FM_SHORT_NAME(FM_RR),envSliderWidth);
+            CENTER_TEXT_20(FM_SHORT_NAME(FM_RR));
             ImGui::TextUnformatted(FM_SHORT_NAME(FM_RR));
             TOOLTIP_TEXT(FM_NAME(FM_RR));
 
             if (ins->type==DIV_INS_FM || ins->type==DIV_INS_OPZ || ins->type==DIV_INS_OPM) {
               ImGui::SetCursorPos(ImVec2(textX_D2R,textY));
-              CENTER_TEXT_OVER(FM_SHORT_NAME(FM_D2R),envSliderWidth);
+              CENTER_TEXT_20(FM_SHORT_NAME(FM_D2R));
               ImGui::TextUnformatted(FM_SHORT_NAME(FM_D2R));
               TOOLTIP_TEXT(FM_NAME(FM_D2R));
             }
 
             ImGui::SetCursorPos(prevCurPos);
             ImGui::Dummy(ImVec2(0,0));
-
-            if (envSlidersOwnRow) {
-              // second row: SSG-EG/params, envelope graph and TL.
-              // (BeginTable only fails when the window is hidden, and then
-              // the table above would have failed too.)
-              ImGui::EndTable();
-              ImGui::BeginTable("opParams",3,ImGuiTableFlags_BordersInnerV);
-              ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,waveWidth);
-              ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
-              ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
-              ImGui::TableNextRow();
-              drawOpColumnHeaders();
-              textY=ImGui::GetCursorPosY(); // TL's label sits in this header row
-            }
             
             ImGui::TableNextColumn();
             switch (ins->type) {
@@ -3687,3 +3653,182 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
   }
 }
 
+// ==== PocketTerm: operator layout for OPN (YM2612) and OPM =================
+//
+// The stock "alternate" layout puts an operator's controls in four narrow
+// columns. On the 640x480 screen with finger-sized controls they don't
+// fit, so in PocketTerm mode each OPN/OPM operator is a stack of rows, the
+// most used first:
+//
+//   Operator N (on/off)
+//   Multiplier | Detune (| Detune 2 on OPM)
+//   AR DR SL D2R RR  [envelope drawing]
+//   TL
+//   RS | AM (| TL ramp on a YM2164)
+//   SSG-EG on/off | SSG-EG mode, with its picture (OPN only)
+//
+// Values, ranges and slider directions are the same as the stock layout.
+
+void FurnaceGUI::insTabFMPocketTermOperator(DivInstrument* ins, DivInstrumentFM::Operator& op, int opIndex) {
+  const bool isOPN=(ins->type==DIV_INS_FM);
+  const int maxArDr=31;
+  const int maxTl=127;
+  char label[1024];
+
+  // Operator N: tap to turn the operator on or off
+  snprintf(label,1024,_("Operator %d"),opIndex+1);
+  if (pocketTermToggleButton(label,op.enable,ImVec2(ImGui::GetContentRegionAvail().x,0.0f))) {
+    op.enable=!op.enable;
+    PARAMETER;
+  }
+
+  // Multiplier | Detune (| Detune 2): pitch, the first thing to set
+  const int pitchColumns=isOPN?2:3;
+  if (ImGui::BeginTable("PTPitch",pitchColumns)) {
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    snprintf(label,1024,"%s: %%d",FM_NAME(FM_MULT));
+    P(CWSliderScalar("##MULT",ImGuiDataType_U8,&op.mult,&_ZERO,&_FIFTEEN,label)); rightClickable
+
+    ImGui::TableNextColumn();
+    const int detuneStyle=settings.unsignedDetune?1:0;
+    int detune=detuneMap[detuneStyle][op.dt&7];
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    snprintf(label,1024,"%s: %%d",FM_NAME(FM_DT));
+    if (CWSliderInt("##DT",&detune,settings.unsignedDetune?0:-3,settings.unsignedDetune?7:4,label)) { PARAMETER
+      if (detune<-3) detune=-3;
+      if (detune>7) detune=7;
+      op.dt=detuneUnmap[detuneStyle][detune+3];
+    } rightClickable
+
+    if (!isOPN) {
+      ImGui::TableNextColumn();
+      ImGui::SetNextItemWidth(-FLT_MIN);
+      snprintf(label,1024,"%s: %%d",FM_NAME(FM_DT2));
+      P(CWSliderScalar("##DT2",ImGuiDataType_U8,&op.dt2,&_ZERO,&_THREE,label)); rightClickable
+    }
+    ImGui::EndTable();
+  }
+
+  // AR DR SL D2R RR, finger-wide, beside the envelope they shape
+  struct EnvelopeSlider {
+    int nameIndex; // into the FM parameter names
+    const char* id;
+    unsigned char* value;
+    const int* top; // stock draws these upside down: the top is the max
+  };
+  op.ar&=maxArDr;
+  op.dr&=maxArDr;
+  op.sl&=15;
+  op.d2r&=31;
+  op.rr&=15;
+  const EnvelopeSlider envelopeSliders[]={
+    {FM_AR,  "##AR",  &op.ar,  &maxArDr},
+    {FM_DR,  "##DR",  &op.dr,  &maxArDr},
+    {FM_SL,  "##SL",  &op.sl,  &_FIFTEEN},
+    {FM_D2R, "##D2R", &op.d2r, &_THIRTY_ONE},
+    {FM_RR,  "##RR",  &op.rr,  &_FIFTEEN},
+  };
+  const int envelopeSliderCount=sizeof(envelopeSliders)/sizeof(envelopeSliders[0]);
+  const float sliderWidth=fingerSize();
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  const float slidersWidth=envelopeSliderCount*sliderWidth+(envelopeSliderCount-1)*gap;
+  const float envelopeSliderHeight=pocketTermEnvelopeSliderShare*fingerSize();
+
+  if (ImGui::BeginTable("PTEnvelope",2)) {
+    ImGui::TableSetupColumn("sliders",ImGuiTableColumnFlags_WidthFixed,slidersWidth);
+    ImGui::TableSetupColumn("drawing",ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+
+    // names above their sliders, centered
+    const float namesY=ImGui::GetCursorPosY();
+    const float rowX=ImGui::GetCursorPosX();
+    for (int j=0; j<envelopeSliderCount; j++) {
+      const char* name=FM_SHORT_NAME(envelopeSliders[j].nameIndex);
+      const float cellX=rowX+j*(sliderWidth+gap);
+      ImGui::SetCursorPos(ImVec2(cellX+0.5f*(sliderWidth-ImGui::CalcTextSize(name).x),namesY));
+      ImGui::TextUnformatted(name);
+    }
+    ImGui::SetCursorPosX(rowX);
+    for (int j=0; j<envelopeSliderCount; j++) {
+      const EnvelopeSlider& slider=envelopeSliders[j];
+      if (j>0) ImGui::SameLine();
+      P(CWVSliderScalar(slider.id,ImVec2(sliderWidth,envelopeSliderHeight),ImGuiDataType_U8,slider.value,slider.top,&_ZERO)); rightClickable
+    }
+
+    ImGui::TableNextColumn();
+    const float drawingHeight=envelopeSliderHeight+ImGui::GetTextLineHeightWithSpacing();
+    drawFMEnv(op.tl&maxTl,op.ar,op.dr,op.d2r,op.rr,op.sl,op.sus,op.ssgEnv&8,ins->fm.alg,maxTl,maxArDr,15,ImVec2(ImGui::GetContentRegionAvail().x,drawingHeight),ins->type);
+    ImGui::EndTable();
+  }
+
+  // TL: the operator's volume, a full-width row. Drawn like stock's
+  // vertical slider: towards the max end (here the right) is louder.
+  op.tl&=maxTl;
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  snprintf(label,1024,"%s: %%d",FM_NAME(FM_TL));
+  P(CWSliderScalar("##TL",ImGuiDataType_U8,&op.tl,&maxTl,&_ZERO,label)); rightClickable
+
+  // RS | AM (| TL ramp, YM2164 only)
+  bool tlRampAvailable=false;
+  if (!isOPN) {
+    for (int j=0; j<e->song.systemLen; j++) {
+      // a YM2151 set to chip type 1 is a YM2164 (OPP)
+      if (e->song.system[j]==DIV_SYSTEM_YM2151 && e->song.systemFlags[j].getInt("chipType",0)==1) {
+        tlRampAvailable=true;
+        break;
+      }
+    }
+  }
+  if (ImGui::BeginTable("PTScaling",tlRampAvailable?3:2)) {
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    snprintf(label,1024,"%s: %%d",FM_NAME(FM_RS));
+    P(CWSliderScalar("##RS",ImGuiDataType_U8,&op.rs,&_ZERO,&_THREE,label)); rightClickable
+
+    ImGui::TableNextColumn();
+    snprintf(label,1024,"%s##AM",FM_NAME(FM_AM));
+    if (pocketTermToggleButton(label,op.am,ImVec2(-FLT_MIN,0.0f))) {
+      op.am=!op.am;
+      PARAMETER;
+    }
+
+    if (tlRampAvailable) {
+      ImGui::TableNextColumn();
+      snprintf(label,1024,"%s##TLRamp",FM_NAME(FM_TLRAMP));
+      if (pocketTermToggleButton(label,op.ksr,ImVec2(-FLT_MIN,0.0f))) {
+        op.ksr=!op.ksr;
+        PARAMETER;
+      }
+    }
+    ImGui::EndTable();
+  }
+
+  // SSG-EG last: the least used
+  if (isOPN) {
+    const bool ssgOn=(op.ssgEnv&8);
+    unsigned char ssgMode=op.ssgEnv&7;
+    if (ImGui::BeginTable("PTSSG",2)) {
+      ImGui::TableNextRow();
+      ImGui::TableNextColumn();
+      if (pocketTermToggleButton(_("SSG-EG##SSGOn"),ssgOn,ImVec2(-FLT_MIN,0.0f))) {
+        op.ssgEnv^=8;
+        PARAMETER;
+      }
+      ImGui::TableNextColumn();
+      ImGui::BeginDisabled(!ssgOn);
+      ImGui::SetNextItemWidth(-FLT_MIN);
+      if (CWSliderScalar("##SSG",ImGuiDataType_U8,&ssgMode,&_ZERO,&_SEVEN,_(ssgEnvTypes[ssgMode]))) { PARAMETER
+        op.ssgEnv=(op.ssgEnv&8)|(ssgMode&7);
+      }
+      ImGui::EndDisabled();
+      ImGui::EndTable();
+    }
+    ImGui::BeginDisabled(!ssgOn);
+    drawSSGEnv(op.ssgEnv&7,ImVec2(ImGui::GetContentRegionAvail().x,fingerSize()));
+    ImGui::EndDisabled();
+  }
+}
