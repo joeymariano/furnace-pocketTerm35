@@ -509,6 +509,8 @@ void FurnaceGUI::drawSampleEdit() {
   }
   if (ImGui::Begin("Sample Editor",&sampleEditOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Sample Editor"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
+    // PocketTerm: the list sits on top of this screen, not in the > menu
+    if (settings.pocketTermMode) drawSampleList(true);
     if (curSample<0||curSample>=(int)e->song.sample.size()) {
       pushBigTextFont();
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*2.0f)*0.5f);

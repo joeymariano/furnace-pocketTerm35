@@ -302,6 +302,8 @@ void FurnaceGUI::drawWaveEdit() {
   }
   if (ImGui::Begin("Wavetable Editor",&waveEditOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Wavetable Editor"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
+    // PocketTerm: the list sits on top of this screen, not in the > menu
+    if (settings.pocketTermMode) drawWaveList(true);
     if (curWave<0 || curWave>=(int)e->song.wave.size()) {
       pushBigTextFont();
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*2.0f)*0.5f);

@@ -170,7 +170,7 @@ void FurnaceGUI::insListItem(int i, int dir, int asset) {
     ImGui::PushStyleColor(ImGuiCol_HeaderActive,colorActive);
   }
 
-  bool insReleased=ImGui::Selectable(name.c_str(),insSelected);
+  bool insReleased=ImGui::Selectable(name.c_str(),insSelected,0,ImVec2(0.0f,dataListRowHeight(0.0f)));
 
   if (multiInsColor>=0) {
     ImGui::PopStyleColor(3);
@@ -238,13 +238,16 @@ void FurnaceGUI::insListItem(int i, int dir, int asset) {
     if (i<(int)e->song.ins.size()) {
       DivInstrument* ins=e->song.ins[i];
       ImGui::SameLine();
+      centerTextInListRow();
       ImGui::TextNoHashHide("%.2X: %s",i,ins->name.c_str());
     } else {
       ImGui::SameLine();
+      centerTextInListRow();
       ImGui::TextNoHashHide("%.2X: <INVALID>",i);
     }
   } else {
     ImGui::SameLine();
+    centerTextInListRow();
     ImGui::TextNoHashHide("- None -");
   }
   ImGui::PopID();
@@ -259,7 +262,7 @@ void FurnaceGUI::waveListItem(int i, float* wavePreview, int dir, int asset) {
   if (wave->len>0) wavePreview[wave->len]=wave->data[wave->len-1];
   ImVec2 curPos=ImGui::GetCursorPos();
   ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign,ImVec2(0,0.5f));
-  if (ImGui::Selectable(fmt::sprintf(" %d##_WAVE%d\n",i,i).c_str(),curWave==i,0,ImVec2(0,ImGui::GetFrameHeight()))) {
+  if (ImGui::Selectable(fmt::sprintf(" %d##_WAVE%d\n",i,i).c_str(),curWave==i,0,ImVec2(0,dataListRowHeight(ImGui::GetFrameHeight())))) {
     curWave=i;
     lastAssetType=1;
   }
@@ -280,7 +283,7 @@ void FurnaceGUI::waveListItem(int i, float* wavePreview, int dir, int asset) {
   }
   ImGui::SameLine();
   ImGui::SetCursorPos(curPos);
-  PlotNoLerp(fmt::sprintf("##_WAVEP%d",i).c_str(),wavePreview,wave->len+1,0,NULL,0,wave->max,ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetFrameHeight()));
+  PlotNoLerp(fmt::sprintf("##_WAVEP%d",i).c_str(),wavePreview,wave->len+1,0,NULL,0,wave->max,ImVec2(ImGui::GetContentRegionAvail().x,dataListRowHeight(ImGui::GetFrameHeight())));
 }
 
 void FurnaceGUI::sampleListItem(int i, int dir, int asset) {
@@ -303,7 +306,7 @@ void FurnaceGUI::sampleListItem(int i, int dir, int asset) {
     if (memWarning) break;
   }
   if (memWarning) ImGui::PushStyleColor(ImGuiCol_Text,uiColors[GUI_COLOR_SAMPLE_CHIP_WARNING]);
-  if (ImGui::Selectable(fmt::sprintf("%d:##_SAM%d",i,i).c_str(),curSample==i)) {
+  if (ImGui::Selectable(fmt::sprintf("%d:##_SAM%d",i,i).c_str(),curSample==i,0,ImVec2(0.0f,dataListRowHeight(0.0f)))) {
     curSample=i;
     samplePos=0;
     updateSampleTex=true;
@@ -326,6 +329,7 @@ void FurnaceGUI::sampleListItem(int i, int dir, int asset) {
     SIMPLE_DRAG_TARGET("FUR_SAMPLE",sampleToMove,curSample,e->swapSamples,e->moveSampleUp,e->moveSampleDown);
   }
   ImGui::SameLine();
+  centerTextInListRow();
   ImGui::TextNoHashHide("%s",sample->name.c_str());
   if (memWarning) {
     ImGui::SameLine();
@@ -381,7 +385,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
   if (!insListOpen && !asChild) return;
   bool began=false;
   if (asChild) {
-    began=ImGui::BeginChild("Instruments");
+    began=ImGui::BeginChild("Instruments",ImVec2(0.0f,0.0f),dataListChildFlags());
   } else {
     began=ImGui::Begin("Instruments",&insListOpen,globalWinFlags,_("Instruments"));
   }
@@ -691,7 +695,6 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (ImGui::IsItemHovered()) {
       ImGui::SetTooltip(_("Delete"));
     }
-    ImGui::PopFont();
     ImGui::Separator();
     int availableRows=ImGui::GetContentRegionAvail().y/ImGui::GetFrameHeight();
     if (availableRows<1) availableRows=1;
@@ -699,7 +702,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (columns<1) columns=1;
     if (columns>64) columns=64;
     if (insListDir) columns=1;
-    if (ImGui::BeginTable("InsListScroll",columns,(settings.horizontalDataView?ImGuiTableFlags_ScrollX:0)|ImGuiTableFlags_ScrollY)) {
+    if (ImGui::BeginTable("InsListScroll",columns,(settings.horizontalDataView?ImGuiTableFlags_ScrollX:0)|dataListScrollFlags())) {
       if (settings.unifiedDataView) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
@@ -772,7 +775,9 @@ void FurnaceGUI::drawInsList(bool asChild) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         pushToggleColors(mobileMultiInsToggle);
-        if (ImGui::SmallButton("Select multiple")) {
+        // PocketTerm: as big as the toolbar buttons
+        const bool selectMultiplePressed=settings.pocketTermMode?ImGui::Button("Select multiple",toolbarButton):ImGui::SmallButton("Select multiple");
+        if (selectMultiplePressed) {
           mobileMultiInsToggle=!mobileMultiInsToggle;
         }
         popToggleColors();
@@ -806,6 +811,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
 
       ImGui::EndTable();
     }
+    ImGui::PopFont();
   }
   if (asChild) {
     ImGui::EndChild();
@@ -829,7 +835,7 @@ void FurnaceGUI::drawWaveList(bool asChild) {
   if (!waveListOpen && !asChild) return;
   bool began=false;
   if (asChild) {
-    began=ImGui::BeginChild("Wavetables");
+    began=ImGui::BeginChild("Wavetables",ImVec2(0.0f,0.0f),dataListChildFlags());
   } else {
     began=ImGui::Begin("Wavetables",&waveListOpen,globalWinFlags,_("Wavetables"));
   }
@@ -847,32 +853,37 @@ void FurnaceGUI::drawWaveList(bool asChild) {
     float buttonSize=ImGui::GetStyle().FramePadding.x*2.0f+settings.iconSize*dpiScale+ImGui::GetStyle().ItemSpacing.x;
     float buttonSpace=ImGui::GetContentRegionAvail().x/MAX(1.0f,buttonSize);
     bool mustOpenNewFolder=false;
+    // PocketTerm: buttons wrap onto new rows (toolbarSameLine), so every one
+    // of them shows and none hide behind the "more" button
+    if (settings.pocketTermMode) buttonSpace=FLT_MAX;
+    const ImVec2 toolbarButton=toolbarButtonSize();
+    ImGui::PushFont(NULL,pocketTermFontSize());
 
     if (buttonSpace>=2.0f) {
       // add
-      if (ImGui::Button(ICON_FA_PLUS "##WaveAdd")) {
+      if (ImGui::Button(ICON_FA_PLUS "##WaveAdd",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_ADD);
       }
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Add"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=6.0f) {
       // duplicate
-      if (ImGui::Button(ICON_FA_FILES_O "##WaveClone")) {
+      if (ImGui::Button(ICON_FA_FILES_O "##WaveClone",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_DUPLICATE);
       }
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Duplicate"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=3.0f) {
       // open
-      if (ImGui::Button(ICON_FA_FOLDER_OPEN "##WaveLoad")) {
+      if (ImGui::Button(ICON_FA_FOLDER_OPEN "##WaveLoad",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_OPEN);
       }
       if (ImGui::IsItemHovered()) {
@@ -884,12 +895,12 @@ void FurnaceGUI::drawWaveList(bool asChild) {
         }
         ImGui::EndPopup();
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=5.0f) {
       // save
-      if (ImGui::Button(ICON_FA_FLOPPY_O "##WaveSave")) {
+      if (ImGui::Button(ICON_FA_FLOPPY_O "##WaveSave",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_SAVE);
       }
       if (ImGui::IsItemHovered()) {
@@ -909,53 +920,53 @@ void FurnaceGUI::drawWaveList(bool asChild) {
           ImGui::EndPopup();
         }
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=7.0f) {
       // dir mode
       pushToggleColors(waveListDir);
-      if (ImGui::Button(ICON_FA_SITEMAP "##WaveDirMode")) {
+      if (ImGui::Button(ICON_FA_SITEMAP "##WaveDirMode",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_DIR_VIEW);
       }
       popToggleColors();
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Toggle folders/standard view"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=(waveListDir?7.0f:8.0f)) {
       // move up/down
       if (!waveListDir) {
-        if (ImGui::Button(ICON_FA_ARROW_UP "##WaveUp")) {
+        if (ImGui::Button(ICON_FA_ARROW_UP "##WaveUp",toolbarButton)) {
           doAction(GUI_ACTION_WAVE_LIST_MOVE_UP);
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("Move up"));
         }
-        ImGui::SameLine();
-        if (ImGui::Button(ICON_FA_ARROW_DOWN "##WaveDown")) {
+        toolbarSameLine(toolbarButton);
+        if (ImGui::Button(ICON_FA_ARROW_DOWN "##WaveDown",toolbarButton)) {
           doAction(GUI_ACTION_WAVE_LIST_MOVE_DOWN);
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("Move down"));
         }
       } else {
-        if (ImGui::Button(ICON_FA_FOLDER "##WaveFolder")) {
+        if (ImGui::Button(ICON_FA_FOLDER "##WaveFolder",toolbarButton)) {
           mustOpenNewFolder=true;
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("New folder"));
         }
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=4.0f) {
       // delete
       pushDestColor();
-      if (ImGui::Button(ICON_FA_TIMES "##WaveDelete")) {
+      if (ImGui::Button(ICON_FA_TIMES "##WaveDelete",toolbarButton)) {
         doAction(GUI_ACTION_WAVE_LIST_DELETE);
       }
       popDestColor();
@@ -963,12 +974,12 @@ void FurnaceGUI::drawWaveList(bool asChild) {
         ImGui::SetTooltip(_("Delete"));
       }
       if (buttonSpace<8.0f) {
-        ImGui::SameLine();
+        toolbarSameLine(toolbarButton);
       }
     }
 
     if (buttonSpace<(waveListDir?7.0f:8.0f)) {
-      if (ImGui::Button(ICON_FA_ELLIPSIS_H "##WaveMore")) {
+      if (ImGui::Button(ICON_FA_ELLIPSIS_H "##WaveMore",toolbarButton)) {
       }
       if (ImGui::BeginPopupContextItem("WaveListMore",ImGuiMouseButton_Left)) {
         if (buttonSpace<2.0f) if (ImGui::MenuItem("add")) {
@@ -1043,10 +1054,11 @@ void FurnaceGUI::drawWaveList(bool asChild) {
     }
 
     ImGui::Separator();
-    if (ImGui::BeginTable("WaveListScroll",1,ImGuiTableFlags_ScrollY)) {
+    if (ImGui::BeginTable("WaveListScroll",1,dataListScrollFlags())) {
       actualWaveList();
       ImGui::EndTable();
     }
+    ImGui::PopFont();
   }
   if (asChild) {
     ImGui::EndChild();
@@ -1070,7 +1082,7 @@ void FurnaceGUI::drawSampleList(bool asChild) {
   if (!sampleListOpen && !asChild) return;
   bool began=false;
   if (asChild) {
-    began=ImGui::BeginChild("Samples");
+    began=ImGui::BeginChild("Samples",ImVec2(0.0f,0.0f),dataListChildFlags());
   } else {
     began=ImGui::Begin("Samples",&sampleListOpen,globalWinFlags,_("Samples"));
   }
@@ -1089,32 +1101,37 @@ void FurnaceGUI::drawSampleList(bool asChild) {
     float buttonSize=ImGui::GetStyle().FramePadding.x*2.0f+settings.iconSize*dpiScale+ImGui::GetStyle().ItemSpacing.x;
     float buttonSpace=ImGui::GetContentRegionAvail().x/MAX(1.0f,buttonSize);
     bool mustOpenNewFolder=false;
+    // PocketTerm: buttons wrap onto new rows (toolbarSameLine), so every one
+    // of them shows and none hide behind the "more" button
+    if (settings.pocketTermMode) buttonSpace=FLT_MAX;
+    const ImVec2 toolbarButton=toolbarButtonSize();
+    ImGui::PushFont(NULL,pocketTermFontSize());
 
     if (buttonSpace>=2.0f) {
       // add
-      if (ImGui::Button(ICON_FA_FILE "##SampleAdd")) {
+      if (ImGui::Button(ICON_FA_FILE "##SampleAdd",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_ADD);
       }
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Add"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=7.0f) {
       // duplicate
-      if (ImGui::Button(ICON_FA_FILES_O "##SampleClone")) {
+      if (ImGui::Button(ICON_FA_FILES_O "##SampleClone",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_DUPLICATE);
       }
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Duplicate"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=3.0f) {
       // open
-      if (ImGui::Button(ICON_FA_FOLDER_OPEN "##SampleLoad")) {
+      if (ImGui::Button(ICON_FA_FOLDER_OPEN "##SampleLoad",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_OPEN);
       }
       if (ImGui::IsItemHovered()) {
@@ -1137,12 +1154,12 @@ void FurnaceGUI::drawSampleList(bool asChild) {
         }
         ImGui::EndPopup();
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=5.0f) {
       // save
-      if (ImGui::Button(ICON_FA_FLOPPY_O "##SampleSave")) {
+      if (ImGui::Button(ICON_FA_FLOPPY_O "##SampleSave",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_SAVE);
       }
       if (ImGui::IsItemHovered()) {
@@ -1161,50 +1178,50 @@ void FurnaceGUI::drawSampleList(bool asChild) {
         }
         ImGui::EndPopup();
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=8.0f) {
       // dir mode
       pushToggleColors(sampleListDir);
-      if (ImGui::Button(ICON_FA_SITEMAP "##SampleDirMode")) {
+      if (ImGui::Button(ICON_FA_SITEMAP "##SampleDirMode",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_DIR_VIEW);
       }
       popToggleColors();
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Toggle folders/standard view"));
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=(sampleListDir?8.0f:9.0f)) {
       if (!sampleListDir) {
-        if (ImGui::Button(ICON_FA_ARROW_UP "##SampleUp")) {
+        if (ImGui::Button(ICON_FA_ARROW_UP "##SampleUp",toolbarButton)) {
           doAction(GUI_ACTION_SAMPLE_LIST_MOVE_UP);
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("Move up"));
         }
-        ImGui::SameLine();
-        if (ImGui::Button(ICON_FA_ARROW_DOWN "##SampleDown")) {
+        toolbarSameLine(toolbarButton);
+        if (ImGui::Button(ICON_FA_ARROW_DOWN "##SampleDown",toolbarButton)) {
           doAction(GUI_ACTION_SAMPLE_LIST_MOVE_DOWN);
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("Move down"));
         }
       } else {
-        if (ImGui::Button(ICON_FA_FOLDER "##SampleFolder")) {
+        if (ImGui::Button(ICON_FA_FOLDER "##SampleFolder",toolbarButton)) {
           mustOpenNewFolder=true;
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("New folder"));
         }
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=6.0f) {
-      if (ImGui::Button(ICON_FA_VOLUME_UP "##PreviewSampleL")) {
+      if (ImGui::Button(ICON_FA_VOLUME_UP "##PreviewSampleL",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_PREVIEW);
       }
       if (ImGui::IsItemHovered()) {
@@ -1213,12 +1230,12 @@ void FurnaceGUI::drawSampleList(bool asChild) {
       if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
         doAction(GUI_ACTION_SAMPLE_LIST_STOP_PREVIEW);
       }
-      ImGui::SameLine();
+      toolbarSameLine(toolbarButton);
     }
 
     if (buttonSpace>=4.0f) {
       pushDestColor();
-      if (ImGui::Button(ICON_FA_TIMES "##SampleDelete")) {
+      if (ImGui::Button(ICON_FA_TIMES "##SampleDelete",toolbarButton)) {
         doAction(GUI_ACTION_SAMPLE_LIST_DELETE);
       }
       popDestColor();
@@ -1226,12 +1243,12 @@ void FurnaceGUI::drawSampleList(bool asChild) {
         ImGui::SetTooltip(_("Delete"));
       }
       if (buttonSpace<9.0f) {
-        ImGui::SameLine();
+        toolbarSameLine(toolbarButton);
       }
     }
 
     if (buttonSpace<(sampleListDir?8.0f:9.0f)) {
-      if (ImGui::Button(ICON_FA_ELLIPSIS_H "##SampleMore")) {
+      if (ImGui::Button(ICON_FA_ELLIPSIS_H "##SampleMore",toolbarButton)) {
       }
       if (ImGui::BeginPopupContextItem("SampleListMore",ImGuiMouseButton_Left)) {
         if (buttonSpace<2.0f) if (ImGui::MenuItem("add")) {
@@ -1318,10 +1335,11 @@ void FurnaceGUI::drawSampleList(bool asChild) {
     }
 
     ImGui::Separator();
-    if (ImGui::BeginTable("SampleListScroll",1,ImGuiTableFlags_ScrollY)) {
+    if (ImGui::BeginTable("SampleListScroll",1,dataListScrollFlags())) {
       actualSampleList();
       ImGui::EndTable();
     }
+    ImGui::PopFont();
     ImGui::Unindent();
   }
   if (asChild) {

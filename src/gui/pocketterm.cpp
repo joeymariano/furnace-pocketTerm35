@@ -179,6 +179,41 @@ void FurnaceGUI::toolbarSameLine(const ImVec2& buttonSize) {
   }
 }
 
+// --- instrument, wave and sample lists --------------------------------------
+//
+// In PocketTerm mode each list sits on top of its own screen (Ins, Wave,
+// Sample) instead of in the > menu: big toolbar first, then every item
+// right underneath. The list is as tall as its items and the whole screen
+// scrolls, so the editor follows below it.
+
+// Child window flags for a list: grow with the items in PocketTerm mode,
+// fill the space left (stock) otherwise.
+int FurnaceGUI::dataListChildFlags() {
+  return settings.pocketTermMode?ImGuiChildFlags_AutoResizeY:0;
+}
+
+// Table flags for a list: stock gives the list its own scroll bar; in
+// PocketTerm mode the screen scrolls instead.
+int FurnaceGUI::dataListScrollFlags() {
+  return settings.pocketTermMode?0:ImGuiTableFlags_ScrollY;
+}
+
+// Height of one list row (0 = as tall as its text). PocketTerm rows are as
+// tall as the toolbar buttons, so each item is easy to tap.
+float FurnaceGUI::dataListRowHeight(float stockHeight) {
+  if (!settings.pocketTermMode) return stockHeight;
+  return mobileMenuTabHeight();
+}
+
+// Call between ImGui::SameLine() and the text beside a list row's
+// Selectable (the item's name). PocketTerm rows are taller than the text,
+// so move it down to the middle of the row.
+void FurnaceGUI::centerTextInListRow() {
+  if (!settings.pocketTermMode) return;
+  const float spareHeight=dataListRowHeight(0.0f)-ImGui::GetTextLineHeight();
+  ImGui::SetCursorPosY(ImGui::GetCursorPosY()+spareHeight*0.5f);
+}
+
 // Called when a scene tab (Pattern, Orders, Ins...) in the mobile menu is
 // tapped. In PocketTerm mode the menu then slides shut so the chosen
 // screen is visible right away.
@@ -615,6 +650,10 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
   // tabs that don't fit used to shrink until their labels were cut off
   // ("OP1 ..."); now they keep their full labels and the tab bar scrolls
   sty.TabMinWidthShrink=FLT_MAX;
+
+  // list rows are taller than their text (dataListRowHeight): keep the
+  // labels in the middle of the row
+  sty.SelectableTextAlign.y=0.5f;
 
   // flat look: controls, the pencil's circles, windows, pop-ups and panels
   // stand out by their fill color alone, without outlines

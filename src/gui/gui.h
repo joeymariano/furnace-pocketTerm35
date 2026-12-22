@@ -3407,6 +3407,10 @@ class FurnaceGUI {
   float rowItemWidth(int itemCount);
   ImVec2 toolbarButtonSize();
   void toolbarSameLine(const ImVec2& buttonSize);
+  int dataListChildFlags();
+  int dataListScrollFlags();
+  float dataListRowHeight(float stockHeight);
+  void centerTextInListRow();
   void selectMobileScene(FurnaceGUIMobileScenes scene);
   void drawPocketTermSceneButtons(const ImVec2& buttonSize);
   void drawMobileSongContent();
