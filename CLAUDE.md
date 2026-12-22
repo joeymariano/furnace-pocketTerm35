@@ -12,6 +12,7 @@ Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tr
 - PocketTerm screen: **640 × 480**, 3.5" IPS over HDMI, 5-point capacitive touch
 - Input: **67-key QWERTY silicone keyboard** (no numpad, no mouse by default). Keyboard, brightness and volume go through an onboard RP2040
 - Audio: built-in 8Ω 2W speaker plus 3.5mm out
+- Bluetooth audio (Joey's WF-C710N headphones) works in Furnace through `pipewire-alsa` (installed 2026-12-21): the Pi's SDL2 only has an ALSA driver (no PulseAudio/PipeWire), so Furnace stays on `sdlAudioDriver=alsa` and that package routes ALSA's default device through PipeWire, following the system output. Without it, Furnace bypasses PipeWire and never reaches Bluetooth
 - Power: USB-C charging, optional Li battery with UPS (charges while in use). Power button: short press turns it on, double-click turns it off
 - Pi: **Raspberry Pi 5 Model B, 8 GB RAM, 4 cores** → build with `make -j4`
 - SSH: **`joey@joeypocketterm35.local`** (key auth works)
