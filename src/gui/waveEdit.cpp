@@ -304,8 +304,10 @@ void FurnaceGUI::drawWaveEdit() {
     ImGui::PushFont(NULL,pocketTermFontSize());
     // PocketTerm: the list sits on top of this screen, not in the > menu
     if (settings.pocketTermMode) drawWaveList(true);
-    if (curWave<0 || curWave>=(int)e->song.wave.size()) {
-      pushBigTextFont();
+    if (settings.pocketTermMode && (curWave<0 || curWave>=(int)e->song.wave.size())) {
+      // PocketTerm: nothing selected shows nothing. The list on top of
+      // this screen is where you pick one or create one.
+    } else if (curWave<0 || curWave>=(int)e->song.wave.size()) {
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*2.0f)*0.5f);
       CENTER_TEXT(_("no wavetable selected"));
       ImGui::Text(_("no wavetable selected"));
@@ -343,7 +345,6 @@ void FurnaceGUI::drawWaveEdit() {
         ImGui::TableNextColumn();
         ImGui::EndTable();
       }
-      popBigTextFont();
     } else {
       DivWavetable* wave=e->song.wave[curWave];
 

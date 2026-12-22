@@ -511,8 +511,10 @@ void FurnaceGUI::drawSampleEdit() {
     ImGui::PushFont(NULL,pocketTermFontSize());
     // PocketTerm: the list sits on top of this screen, not in the > menu
     if (settings.pocketTermMode) drawSampleList(true);
-    if (curSample<0||curSample>=(int)e->song.sample.size()) {
-      pushBigTextFont();
+    if (settings.pocketTermMode && (curSample<0||curSample>=(int)e->song.sample.size())) {
+      // PocketTerm: nothing selected shows nothing. The list on top of
+      // this screen is where you pick one or create one.
+    } else if (curSample<0||curSample>=(int)e->song.sample.size()) {
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*2.0f)*0.5f);
       CENTER_TEXT(_("no sample selected"));
       ImGui::Text(_("no sample selected"));
@@ -550,7 +552,6 @@ void FurnaceGUI::drawSampleEdit() {
         ImGui::TableNextColumn();
         ImGui::EndTable();
       }
-      popBigTextFont();
     } else {
       DivSample* sample=e->song.sample[curSample];
       String sampleType=_("Invalid");

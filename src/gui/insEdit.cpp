@@ -64,9 +64,11 @@ void FurnaceGUI::drawInsEdit() {
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()+ImGui::GetStyle().ItemSpacing.y)*0.5f);
       CENTER_TEXT(_("waiting..."));
       ImGui::Text(_("waiting..."));
+    } else if (settings.pocketTermMode && (curIns<0 || curIns>=(int)e->song.ins.size())) {
+      // PocketTerm: nothing selected shows nothing. The list on top of
+      // this screen is where you pick one or create one.
     } else if (curIns<0 || curIns>=(int)e->song.ins.size()) {
       // no instrument selected
-      pushBigTextFont();
       ImGui::SetCursorPosY(ImGui::GetCursorPosY()+(ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()*(e->song.ins.empty()?2.0f:3.0f)+ImGui::GetStyle().ItemSpacing.y)*0.5f);
       CENTER_TEXT(_("no instrument selected"));
       ImGui::Text(_("no instrument selected"));
@@ -108,14 +110,12 @@ void FurnaceGUI::drawInsEdit() {
         ImGui::TextUnformatted(_("or"));
         ImGui::SameLine();
         if (ImGui::Button(_("Create New"))) {
-          rememberPopupAnchor();
           doAction(GUI_ACTION_INS_LIST_ADD);
         }
 
         ImGui::TableNextColumn();
         ImGui::EndTable();
       }
-      popBigTextFont();
     } else {
       // this is where the actual instrument editor resides...
       ins=e->song.ins[curIns];
