@@ -48,6 +48,7 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 
 **Done in PocketTerm mode** (all on branch `pocketterm`, built and running on the device):
 - Mobile menu: only the scene buttons (Joey's order), 3 per row, 26px text, filling the whole menu; every scene tab closes the menu.
+- FM operators (OPN/OPM, `insTabFMPocketTermOperator` at the end of `insTabFM.cpp`): Operator on/off, then Multi | Detune, A/D/S/D2/R (finger-wide) beside the envelope drawing, TL full width, RS | AM, SSG-EG last. No swap arrows (operators, channels): a touch drag scrolls. Built 2026-12-21, Joey to check.
 - Instrument, wave and sample lists on top of their own screens, with 4-per-row toolbars and rows as tall as the toolbar buttons (built 2026-12-21, Joey to check).
 - Left play strip fills the screen height. Pencil buttons fly out into a 3x3 grid of circles.
 - Screens at 26px with big controls: Instrument (FM operators in two rows), Orders (big buttons on top; typed numbers move right, then to the next row), Sample (tool groups and Info/Rate/Loop tabs, roomy waveform, own Select row), Song and Other (own screens instead of inside the menu), Channels, Chips, Mixer (wider sliders).
