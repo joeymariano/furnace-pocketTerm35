@@ -501,7 +501,7 @@ void FurnaceGUI::drawWaveEdit() {
           ImVec2 waveGenSize=ImGui::GetContentRegionAvail();
           waveGenSize.y=contentRegion.y;
           if (ImGui::BeginChild("WaveGenView",waveGenSize,waveGenChildFlags())) {
-            if (ImGui::BeginTabBar("WaveGenOpt")) {
+            if (beginTabBar("WaveGenOpt")) {
               if (ImGui::BeginTabItem(_("Shapes"))) {
                 waveGenFM=false;
 

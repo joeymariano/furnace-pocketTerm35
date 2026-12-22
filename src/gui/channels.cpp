@@ -77,7 +77,10 @@ void FurnaceGUI::drawChannels() {
           ImGui::SetTooltip(_("Show in per-channel oscilloscope"));
         }
         ImGui::TableNextColumn();
-        if (ImGui::Button(ICON_FA_ARROWS)) {
+        // PocketTerm: tap to pick, tap another to swap (a touch drag scrolls)
+        if (settings.pocketTermMode) {
+          channelSwapButton(i);
+        } else if (ImGui::Button(ICON_FA_ARROWS)) {
         }
         if (ImGui::BeginDragDropSource()) {
           chanToMove=i;

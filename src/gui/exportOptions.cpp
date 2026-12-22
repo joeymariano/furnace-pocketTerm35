@@ -709,7 +709,7 @@ void FurnaceGUI::drawExportDMF(bool onWindow) {
 
 void FurnaceGUI::drawExport() {
   if (settings.exportOptionsLayout==1 || curExportType==GUI_EXPORT_NONE) {
-    if (ImGui::BeginTabBar("ExportTypes")) {
+    if (beginTabBar("ExportTypes")) {
       if (ImGui::BeginTabItem(_("Audio"))) {
         drawExportAudio(true);
         ImGui::EndTabItem();

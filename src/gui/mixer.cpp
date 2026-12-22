@@ -227,7 +227,7 @@ void FurnaceGUI::drawMixer() {
   }
   if (ImGui::Begin("Mixer",&mixerOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Mixer"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
-    if (ImGui::BeginTabBar("MixerView")) {
+    if (beginTabBar("MixerView")) {
       if (ImGui::BeginTabItem(_("Mixer"))) {
         // PocketTerm: sliders and meters widen along with the bigger text
         const float itemWidth=scaleWithPocketTermFont(60*dpiScale);

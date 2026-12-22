@@ -1125,7 +1125,7 @@ void FurnaceGUI::drawMobileSongContent() {
 
   ImGui::Separator();
 
-  if (ImGui::BeginTabBar("MobileSong")) {
+  if (beginTabBar("MobileSong")) {
     if (ImGui::BeginTabItem(_("Song Info"))) {
       drawSongInfo(true);
       ImGui::EndTabItem();

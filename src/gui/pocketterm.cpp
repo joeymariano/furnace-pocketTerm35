@@ -23,6 +23,7 @@
 
 #include "gui.h"
 #include "guiConst.h" // guiColors: stock default colors
+#include "IconsFontAwesome4.h" // tab arrows, channel swap button
 
 // Width of the strip of play controls on the left (landscape).
 // Matches the "Mobile Controls" window size in editControls.cpp.
@@ -74,15 +75,38 @@ int FurnaceGUI::mobileMenuSceneColumns() {
   return mobileMenuColumns();
 }
 
+// The smallest a control may be in PocketTerm mode: as tall as a button
+// in the play strip on the left, about the size of a fingertip (~58px on
+// the 480px screen). The strip's 7 buttons share the screen height, after
+// the window padding, the 7 gaps between its items and the 1px separator
+// under the menu button.
+float FurnaceGUI::fingerSize() {
+  const int buttonCount=7;
+  const int gapCount=7;
+  const float separatorHeight=1.0f;
+
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float stripHeight=canvasH-2.0f*style.WindowPadding.y;
+  return (stripHeight-style.ItemSpacing.y*gapCount-separatorHeight)/buttonCount;
+}
+
+// PocketTerm: every ImGui control (buttons, -/+ steppers, combo arrows,
+// checkboxes, tabs, sliders, input boxes) at least finger-sized. Their
+// height is the text plus the frame padding above and below, so the
+// padding makes up the difference. Called every frame because the screen
+// size can change after the style was set up (e.g. going full screen).
+void FurnaceGUI::applyFingerSizeStyle() {
+  if (!settings.pocketTermMode) return;
+  const float padding=MAX(0.0f,(fingerSize()-pocketTermFontSize())*0.5f);
+  // same on the sides, so an icon button is about as wide as it is tall
+  ImGui::GetStyle().FramePadding=ImVec2(padding,padding);
+}
+
 // Height of the big PocketTerm buttons: toolbars (see mobileMenuColumns),
-// dialog buttons, the Other screen. Stock Furnace uses it for the scene
-// tabs too. In PocketTerm mode it follows the screen height so the
-// buttons stay finger-sized at any resolution.
+// dialog buttons, the Other screen, list rows. Stock Furnace uses it for
+// the scene tabs too. In PocketTerm mode: finger-sized.
 float FurnaceGUI::mobileMenuTabHeight() {
-  if (settings.pocketTermMode) {
-    const float shareOfScreenHeight=0.1f; // about 48px on a 480px screen
-    return shareOfScreenHeight*canvasH;
-  }
+  if (settings.pocketTermMode) return fingerSize();
 
   // stock Furnace
   return 30.0f*dpiScale;
@@ -192,10 +216,12 @@ int FurnaceGUI::dataListChildFlags() {
   return settings.pocketTermMode?ImGuiChildFlags_AutoResizeY:0;
 }
 
-// Table flags for a list: stock gives the list its own scroll bar; in
-// PocketTerm mode the screen scrolls instead.
-int FurnaceGUI::dataListScrollFlags() {
-  return settings.pocketTermMode?0:ImGuiTableFlags_ScrollY;
+// Table flags for a list: stock gives the list its own scroll bar. In
+// PocketTerm mode the screen scrolls instead, and the table must be told
+// to fill the width: inside a child that grows with its items, ImGui
+// would otherwise shrink the table to its widest item.
+int FurnaceGUI::dataListTableFlags() {
+  return settings.pocketTermMode?ImGuiTableFlags_SizingStretchSame:ImGuiTableFlags_ScrollY;
 }
 
 // Height of one list row (0 = as tall as its text). PocketTerm rows are as
@@ -350,18 +376,7 @@ void FurnaceGUI::mobileEditGridPlace(int cell, float anim, ImVec2& pos, ImVec2& 
 ImVec2 FurnaceGUI::mobileControlsButtonSize(float stripWidth) {
   const ImVec2 square(stripWidth,stripWidth);
   if (!settings.pocketTermMode || portrait) return square;
-
-  // 7 buttons plus the separator under the menu button: 8 items, so 7
-  // gaps between them, and the separator line itself is 1px tall
-  const int buttonCount=7;
-  const int gapCount=7;
-  const float separatorHeight=1.0f;
-
-  const float gap=ImGui::GetStyle().ItemSpacing.y;
-  const float stripHeight=ImGui::GetContentRegionAvail().y;
-  const float buttonHeight=(stripHeight-gap*gapCount-separatorHeight)/buttonCount;
-
-  return ImVec2(stripWidth,buttonHeight);
+  return ImVec2(stripWidth,fingerSize());
 }
 
 // Big text: twice the normal size in PocketTerm mode, for things that
@@ -614,6 +629,21 @@ const char* FurnaceGUI::fitSliderLabel(const char* label, String& hiddenLabel) {
   hiddenLabel="##";
   hiddenLabel+=label;
   return hiddenLabel.c_str();
+}
+
+// --- macro editor -----------------------------------------------------------
+
+// Height of a bit macro's graph (e.g. OpMask: one row per operator, each
+// labeled op1...op4). Stock Furnace makes a collapsed macro 32px tall,
+// which at 26px text piles the labels on top of each other. In PocketTerm
+// mode the graph is at least one text line per bit, open or collapsed.
+float FurnaceGUI::bitMacroHeight(const FurnaceGUIMacroDesc& macro) {
+  const bool open=(macro.macro->open&1);
+  const float stockHeight=open?(macro.height*dpiScale):(32.0f*dpiScale);
+  if (!settings.pocketTermMode) return stockHeight;
+
+  const int bits=macro.max; // for a bit macro, max is its number of bits
+  return MAX(stockHeight,bits*ImGui::GetTextLineHeight());
 }
 
 // --- FM instrument editor ---------------------------------------------------
@@ -1172,4 +1202,87 @@ unsigned int FurnaceGUI::defaultGUIColor(int color) {
   }
 #endif
   return guiColors[color].defaultColor;
+}
+
+// --- tab bars ---------------------------------------------------------------
+//
+// When tabs don't fit the width, ImGui scrolls the tab bar with two tiny
+// arrows that can't be made bigger. In PocketTerm mode a row of two
+// finger-sized buttons above the tab bar goes to the previous and next
+// tab, each named after the tab it goes to.
+
+// Use instead of ImGui::BeginTabBar().
+bool FurnaceGUI::beginTabBar(const char* id, ImGuiTabBarFlags flags) {
+  if (settings.pocketTermMode) drawTabBarArrows(id);
+  return ImGui::BeginTabBar(id,flags);
+}
+
+// One of the two buttons: goes to `target` (NULL: there is no tab that
+// way, so the button is greyed out).
+static void tabArrowButton(ImGuiTabBar* bar, ImGuiTabItem* target, const char* icon, bool iconFirst, const char* id, const ImVec2& size) {
+  String name;
+  if (target!=NULL) {
+    const char* fullName=ImGui::TabBarGetTabName(bar,target);
+    name=String(fullName,ImGui::FindRenderedTextEnd(fullName)); // without "##id"
+  }
+  const String label=iconFirst?fmt::sprintf("%s %s%s",icon,name,id):fmt::sprintf("%s %s%s",name,icon,id);
+
+  ImGui::BeginDisabled(target==NULL);
+  if (ImGui::Button(label.c_str(),size) && target!=NULL) {
+    ImGui::TabBarQueueFocus(bar,target);
+  }
+  ImGui::EndDisabled();
+}
+
+// The previous/next row. Uses what the tab bar looked like last frame
+// (ImGui keeps it), so nothing shows on its very first frame, nor while
+// every tab fits.
+void FurnaceGUI::drawTabBarArrows(const char* id) {
+  ImGuiTabBar* bar=GImGui->TabBars.GetByKey(ImGui::GetID(id));
+  if (bar==NULL || bar->Tabs.Size<2) return;
+  const bool allTabsFit=(bar->WidthAllTabs<=bar->BarRect.GetWidth());
+  if (allTabsFit) return;
+
+  ImGuiTabItem* selected=ImGui::TabBarFindTabByID(bar,bar->SelectedTabId);
+  if (selected==NULL) return;
+  const int order=ImGui::TabBarGetTabOrder(bar,selected);
+  ImGuiTabItem* previous=(order>0)?&bar->Tabs[order-1]:NULL;
+  ImGuiTabItem* next=(order+1<bar->Tabs.Size)?&bar->Tabs[order+1]:NULL;
+
+  const ImVec2 size(rowItemWidth(2),fingerSize());
+  tabArrowButton(bar,previous,ICON_FA_CHEVRON_LEFT,true,"##TabPrevious",size);
+  ImGui::SameLine();
+  tabArrowButton(bar,next,ICON_FA_CHEVRON_RIGHT,false,"##TabNext",size);
+}
+
+// --- channels screen ---------------------------------------------------------
+//
+// Stock Furnace swaps two channels by dragging one channel's four-way
+// arrow onto another's. On the touch screen a drag scrolls instead, so in
+// PocketTerm mode it takes two taps: the first picks a channel (its
+// button lights up), the second swaps the picked channel with this one.
+// Tapping the picked channel again lets it go. Holding Shift on the
+// second tap copies the channel's contents instead, like Shift-drag.
+void FurnaceGUI::channelSwapButton(int chan) {
+  const bool picked=(chanToMove==chan);
+  const String label=fmt::sprintf(ICON_FA_ARROWS "##ChanSwap%d",chan);
+  if (!pocketTermToggleButton(label.c_str(),picked,ImVec2(0.0f,0.0f))) return;
+
+  if (picked) {
+    chanToMove=-1;
+    return;
+  }
+  if (chanToMove<0) {
+    chanToMove=chan;
+    return;
+  }
+
+  const bool copy=(ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift));
+  if (copy) {
+    e->copyChannelP(chanToMove,chan);
+  } else {
+    e->swapChannelsP(chanToMove,chan);
+  }
+  MARK_MODIFIED;
+  chanToMove=-1;
 }

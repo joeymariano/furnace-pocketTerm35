@@ -30,7 +30,7 @@ void FurnaceGUI::drawCompatFlags() {
   if (!compatFlagsOpen) return;
   if (ImGui::Begin("Compatibility Flags",&compatFlagsOpen,globalWinFlags,_("Compatibility Flags"))) {
     ImGui::TextWrapped(_("these flags are designed to provide better DefleMask/older Furnace compatibility.\nit is recommended to disable most of these unless you rely on specific quirks."));
-    if (ImGui::BeginTabBar("settingsTab")) {
+    if (beginTabBar("settingsTab")) {
       if (ImGui::BeginTabItem(_("DefleMask"))) {
         if (ImGui::Checkbox(_("Limit slide range"),&e->song.compatFlags.limitSlides)) {
           MARK_MODIFIED;

@@ -3408,7 +3408,7 @@ class FurnaceGUI {
   ImVec2 toolbarButtonSize();
   void toolbarSameLine(const ImVec2& buttonSize);
   int dataListChildFlags();
-  int dataListScrollFlags();
+  int dataListTableFlags();
   float dataListRowHeight(float stockHeight);
   void centerTextInListRow();
   void selectMobileScene(FurnaceGUIMobileScenes scene);
@@ -3440,6 +3440,12 @@ class FurnaceGUI {
   float waveViewHeight(float leftoverHeight);
   ImGuiChildFlags waveGenChildFlags();
   const char* fitSliderLabel(const char* label, String& hiddenLabel);
+  float fingerSize();
+  void applyFingerSizeStyle();
+  bool beginTabBar(const char* id, ImGuiTabBarFlags flags=0);
+  void drawTabBarArrows(const char* id);
+  void channelSwapButton(int chan);
+  float bitMacroHeight(const FurnaceGUIMacroDesc& macro);
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
   float fmAlgorithmBoxHeight();
   void applyPocketTermStyle(ImGuiStyle& sty);

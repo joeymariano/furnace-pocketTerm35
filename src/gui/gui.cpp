@@ -5839,6 +5839,7 @@ bool FurnaceGUI::loop() {
 
     MEASURE(calcChanOsc,calcChanOsc());
     updateKeyHitPre();
+    applyFingerSizeStyle(); // PocketTerm: finger-sized controls
 
     if (mobileUI) {
       globalWinFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoBringToFrontOnFocus;
@@ -8000,7 +8001,7 @@ bool FurnaceGUI::loop() {
       char strBuf[16];
 
       ImGui::SetWindowPos(ImVec2(((canvasW)-ImGui::GetWindowSize().x)*0.5,((canvasH)-ImGui::GetWindowSize().y)*0.5));
-      if (ImGui::BeginTabBar("MIDIImportSections")) {
+      if (beginTabBar("MIDIImportSections")) {
         if (ImGui::BeginTabItem(_("Controllers"))) {
           ImGui::PushFont(headFont);
           ImGui::Text(_("Volume Controls"));

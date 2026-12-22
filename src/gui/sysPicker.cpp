@@ -33,7 +33,7 @@ DivSystem FurnaceGUI::systemPicker(bool fullWidth) {
 
   ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
   if (ImGui::InputTextWithHint("##SysSearch",_("Search..."),&sysSearchQuery)) reissueSearch=true;
-  if (ImGui::BeginTabBar("SysCats")) {
+  if (beginTabBar("SysCats")) {
     for (int i=0; chipCategories[i]; i++) {
       if (ImGui::BeginTabItem(_(chipCategoryNames[i]))) {
         if (ImGui::IsItemActive()) {

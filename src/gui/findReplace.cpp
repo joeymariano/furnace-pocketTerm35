@@ -486,7 +486,7 @@ void FurnaceGUI::drawFindReplace() {
     int index=0;
     int eraseIndex=-1;
     char tempID[1024];
-    if (ImGui::BeginTabBar("FindOrReplace")) {
+    if (beginTabBar("FindOrReplace")) {
       if (ImGui::BeginTabItem(_("Find"))) {
         if (queryViewingResults) {
           if (!curQueryResults.empty()) {

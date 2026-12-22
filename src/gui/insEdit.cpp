@@ -245,7 +245,7 @@ void FurnaceGUI::drawInsEdit() {
       }
 
       // EDITING AREA
-      if (ImGui::BeginTabBar("insEditTab")) {
+      if (beginTabBar("insEditTab")) {
         switch (ins->type) {
           case DIV_INS_STD:
             insEditSTD(ins);

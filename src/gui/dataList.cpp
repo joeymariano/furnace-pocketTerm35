@@ -391,6 +391,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
   }
   if (began) {
     if (settings.unifiedDataView) settings.horizontalDataView=0;
+    if (settings.pocketTermMode) insListDir=false; // PocketTerm: a plain list, no folders
     const ImVec2 toolbarButton=toolbarButtonSize();
     ImGui::PushFont(NULL,pocketTermFontSize());
 
@@ -566,14 +567,17 @@ void FurnaceGUI::drawInsList(bool asChild) {
       }
       ImGui::EndPopup();
     }
-    toolbarSameLine(toolbarButton);
-    pushToggleColors(insListDir);
-    if (ImGui::Button(ICON_FA_SITEMAP "##DirMode",toolbarButton)) {
-      doAction(GUI_ACTION_INS_LIST_DIR_VIEW);
-    }
-    popToggleColors();
-    if (ImGui::IsItemHovered()) {
-      ImGui::SetTooltip(_("Toggle folders/standard view"));
+    // PocketTerm: always a plain list, so no folder view button
+    if (!settings.pocketTermMode) {
+      toolbarSameLine(toolbarButton);
+      pushToggleColors(insListDir);
+      if (ImGui::Button(ICON_FA_SITEMAP "##DirMode",toolbarButton)) {
+        doAction(GUI_ACTION_INS_LIST_DIR_VIEW);
+      }
+      popToggleColors();
+      if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip(_("Toggle folders/standard view"));
+      }
     }
     if (!insListDir) {
       toolbarSameLine(toolbarButton);
@@ -702,7 +706,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (columns<1) columns=1;
     if (columns>64) columns=64;
     if (insListDir) columns=1;
-    if (ImGui::BeginTable("InsListScroll",columns,(settings.horizontalDataView?ImGuiTableFlags_ScrollX:0)|dataListScrollFlags())) {
+    if (ImGui::BeginTable("InsListScroll",columns,(settings.horizontalDataView?ImGuiTableFlags_ScrollX:0)|dataListTableFlags())) {
       if (settings.unifiedDataView) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
@@ -757,7 +761,9 @@ void FurnaceGUI::drawInsList(bool asChild) {
         }
       } else {
         int curRow=0;
-        for (int i=-1; i<(int)e->song.ins.size(); i++) {
+        // -1 is the "- None -" row; PocketTerm lists only the instruments
+        const int firstRow=settings.pocketTermMode?0:-1;
+        for (int i=firstRow; i<(int)e->song.ins.size(); i++) {
           if (!settings.horizontalDataView) {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
@@ -775,8 +781,8 @@ void FurnaceGUI::drawInsList(bool asChild) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         pushToggleColors(mobileMultiInsToggle);
-        // PocketTerm: as big as the toolbar buttons
-        const bool selectMultiplePressed=settings.pocketTermMode?ImGui::Button("Select multiple",toolbarButton):ImGui::SmallButton("Select multiple");
+        // PocketTerm: a full-width row, as tall as the toolbar buttons
+        const bool selectMultiplePressed=settings.pocketTermMode?ImGui::Button("Select multiple",ImVec2(rowItemWidth(1),toolbarButton.y)):ImGui::SmallButton("Select multiple");
         if (selectMultiplePressed) {
           mobileMultiInsToggle=!mobileMultiInsToggle;
         }
@@ -856,6 +862,7 @@ void FurnaceGUI::drawWaveList(bool asChild) {
     // PocketTerm: buttons wrap onto new rows (toolbarSameLine), so every one
     // of them shows and none hide behind the "more" button
     if (settings.pocketTermMode) buttonSpace=FLT_MAX;
+    if (settings.pocketTermMode) waveListDir=false; // PocketTerm: a plain list, no folders
     const ImVec2 toolbarButton=toolbarButtonSize();
     ImGui::PushFont(NULL,pocketTermFontSize());
 
@@ -924,7 +931,8 @@ void FurnaceGUI::drawWaveList(bool asChild) {
       toolbarSameLine(toolbarButton);
     }
 
-    if (buttonSpace>=7.0f) {
+    // PocketTerm: always a plain list, so no folder view button
+    if (buttonSpace>=7.0f && !settings.pocketTermMode) {
       // dir mode
       pushToggleColors(waveListDir);
       if (ImGui::Button(ICON_FA_SITEMAP "##WaveDirMode",toolbarButton)) {
@@ -1055,7 +1063,7 @@ void FurnaceGUI::drawWaveList(bool asChild) {
     }
 
     ImGui::Separator();
-    if (ImGui::BeginTable("WaveListScroll",1,dataListScrollFlags())) {
+    if (ImGui::BeginTable("WaveListScroll",1,dataListTableFlags())) {
       actualWaveList();
       ImGui::EndTable();
     }
@@ -1105,6 +1113,7 @@ void FurnaceGUI::drawSampleList(bool asChild) {
     // PocketTerm: buttons wrap onto new rows (toolbarSameLine), so every one
     // of them shows and none hide behind the "more" button
     if (settings.pocketTermMode) buttonSpace=FLT_MAX;
+    if (settings.pocketTermMode) sampleListDir=false; // PocketTerm: a plain list, no folders
     const ImVec2 toolbarButton=toolbarButtonSize();
     ImGui::PushFont(NULL,pocketTermFontSize());
 
@@ -1182,7 +1191,8 @@ void FurnaceGUI::drawSampleList(bool asChild) {
       toolbarSameLine(toolbarButton);
     }
 
-    if (buttonSpace>=8.0f) {
+    // PocketTerm: always a plain list, so no folder view button
+    if (buttonSpace>=8.0f && !settings.pocketTermMode) {
       // dir mode
       pushToggleColors(sampleListDir);
       if (ImGui::Button(ICON_FA_SITEMAP "##SampleDirMode",toolbarButton)) {
@@ -1336,7 +1346,7 @@ void FurnaceGUI::drawSampleList(bool asChild) {
     }
 
     ImGui::Separator();
-    if (ImGui::BeginTable("SampleListScroll",1,dataListScrollFlags())) {
+    if (ImGui::BeginTable("SampleListScroll",1,dataListTableFlags())) {
       actualSampleList();
       ImGui::EndTable();
     }

@@ -246,7 +246,7 @@ void FurnaceGUI::drawCSPlayer() {
 
     DivCSPlayer* cs=e->getStreamPlayer();
     if (cs) {
-      if (ImGui::BeginTabBar("CSOptions")) {
+      if (beginTabBar("CSOptions")) {
         int chans=e->getTotalChannelCount();
         if (ImGui::BeginTabItem(_("Status"))) {
           if (ImGui::BeginTable("CSStat",13,ImGuiTableFlags_SizingFixedFit|ImGuiTableFlags_ScrollX|ImGuiTableFlags_Borders)) {
