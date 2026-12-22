@@ -494,10 +494,11 @@ void FurnaceGUI::drawMobileControls() {
     }
     ImGui::PopFont();
 
-    // PocketTerm: no line between the scene buttons and the list below
+    // PocketTerm: the menu is only the scene buttons. Each list is on top of
+    // its own screen instead (Ins, Wave, Sample), so no line and no content.
     if (!settings.pocketTermMode) ImGui::Separator();
 
-    switch (mobScene) {
+    if (!settings.pocketTermMode) switch (mobScene) {
       case GUI_SCENE_PATTERN:
       case GUI_SCENE_ORDERS:
       case GUI_SCENE_INSTRUMENT:
@@ -518,25 +519,20 @@ void FurnaceGUI::drawMobileControls() {
         }
         break;
       case GUI_SCENE_SONG:
-        // PocketTerm: Song has its own screen (drawMenuScene), not the menu
-        if (!settings.pocketTermMode) drawMobileSongContent();
+        drawMobileSongContent();
         break;
-      // PocketTerm: skip stock's placeholder text for these scenes
       case GUI_SCENE_CHANNELS:
-        if (!settings.pocketTermMode) ImGui::Text(_("Channels here..."));
+        ImGui::Text(_("Channels here..."));
         break;
       case GUI_SCENE_CHIPS:
-        if (!settings.pocketTermMode) {
-          ImGui::Text(_("Chips here..."));
-          ImGui::Text("Built");
-        }
+        ImGui::Text(_("Chips here..."));
+        ImGui::Text("Built");
         break;
       case GUI_SCENE_MIXER:
-        if (!settings.pocketTermMode) ImGui::Text(_("What the hell..."));
+        ImGui::Text(_("What the hell..."));
         break;
       case GUI_SCENE_OTHER:
-        // PocketTerm: Other has its own screen (drawMenuScene), not the menu
-        if (!settings.pocketTermMode) drawMobileOtherContent();
+        drawMobileOtherContent();
         break;
     }
   }

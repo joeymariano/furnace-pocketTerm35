@@ -88,13 +88,40 @@ float FurnaceGUI::mobileMenuTabHeight() {
   return 30.0f*dpiScale;
 }
 
+// The scene buttons of the > menu in PocketTerm mode, in Joey's working
+// order: song setup first, then the screens used while writing, then the
+// rest. Labels are translated when drawn (drawPocketTermSceneButtons).
+struct PocketTermSceneButton {
+  const char* label;
+  FurnaceGUIMobileScenes scene;
+};
+static const PocketTermSceneButton pocketTermSceneButtons[]={
+  {"Song",     GUI_SCENE_SONG},
+  {"Channels", GUI_SCENE_CHANNELS},
+  {"Chips",    GUI_SCENE_CHIPS},
+  {"Orders",   GUI_SCENE_ORDERS},
+  {"Pattern",  GUI_SCENE_PATTERN},
+  {"Ins",      GUI_SCENE_INSTRUMENT},
+  {"Sample",   GUI_SCENE_SAMPLE},
+  {"Wave",     GUI_SCENE_WAVETABLE},
+  {"Mixer",    GUI_SCENE_MIXER},
+  {"Other",    GUI_SCENE_OTHER},
+};
+static const int pocketTermSceneButtonCount=sizeof(pocketTermSceneButtons)/sizeof(pocketTermSceneButtons[0]);
+
 // Height of the scene buttons (Pattern, Orders, Ins...) in the > menu.
-// In PocketTerm mode they're taller than other menu buttons, so the menu's
-// main choices take up more of the screen.
+// In PocketTerm mode the menu holds nothing but these buttons, so their
+// rows share the whole menu height. Call it while drawing the menu: it
+// measures the current window.
 float FurnaceGUI::mobileMenuSceneTabHeight() {
   if (!settings.pocketTermMode) return mobileMenuTabHeight();
-  const float shareOfScreenHeight=0.12f; // about 58px on a 480px screen
-  return shareOfScreenHeight*canvasH;
+
+  const int columns=mobileMenuSceneColumns();
+  const int rows=(pocketTermSceneButtonCount+columns-1)/columns; // last row may be partly empty
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float menuHeight=ImGui::GetWindowHeight()-2.0f*style.WindowPadding.y;
+  // each table row adds cell padding above and below its button
+  return menuHeight/rows-2.0f*style.CellPadding.y;
 }
 
 // Text size for PocketTerm screens (mobile menu, instrument editor), in
@@ -164,33 +191,15 @@ void FurnaceGUI::selectMobileScene(FurnaceGUIMobileScenes scene) {
   mobileMenuOpen=false;
 }
 
-// The scene buttons of the > menu in PocketTerm mode, in Joey's working
-// order: song setup first, then the screens used while writing, then the
-// rest. Called inside the "SceneSel" table with the first cell already
-// open; each button after the first moves on to the next cell.
+// Draws the scene buttons of the > menu in PocketTerm mode (order and
+// labels in pocketTermSceneButtons). Called inside the "SceneSel" table
+// with the first cell already open; each button after the first moves on
+// to the next cell.
 void FurnaceGUI::drawPocketTermSceneButtons(const ImVec2& buttonSize) {
-  struct SceneButton {
-    const char* label;
-    FurnaceGUIMobileScenes scene;
-  };
-  const SceneButton sceneButtons[]={
-    {_("Song"),     GUI_SCENE_SONG},
-    {_("Channels"), GUI_SCENE_CHANNELS},
-    {_("Chips"),    GUI_SCENE_CHIPS},
-    {_("Orders"),   GUI_SCENE_ORDERS},
-    {_("Pattern"),  GUI_SCENE_PATTERN},
-    {_("Ins"),      GUI_SCENE_INSTRUMENT},
-    {_("Sample"),   GUI_SCENE_SAMPLE},
-    {_("Wave"),     GUI_SCENE_WAVETABLE},
-    {_("Mixer"),    GUI_SCENE_MIXER},
-    {_("Other"),    GUI_SCENE_OTHER},
-  };
-
-  bool firstButton=true;
-  for (const SceneButton& button: sceneButtons) {
-    if (!firstButton) ImGui::TableNextColumn();
-    firstButton=false;
-    if (ImGui::Button(button.label,buttonSize)) {
+  for (int i=0; i<pocketTermSceneButtonCount; i++) {
+    if (i>0) ImGui::TableNextColumn();
+    const PocketTermSceneButton& button=pocketTermSceneButtons[i];
+    if (ImGui::Button(_(button.label),buttonSize)) {
       selectMobileScene(button.scene);
     }
   }
