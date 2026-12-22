@@ -7622,7 +7622,9 @@ bool FurnaceGUI::loop() {
       ImGui::EndPopup();
     }
 
+    placeNextPopupUnderAnchor();
     if (ImGui::BeginPopup("WaveSizeList",ImGuiWindowFlags_NoMove|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoSavedSettings)) {
+      pushBigTextFont();
       char temp[1024];
       for (FurnaceGUIWaveSizeEntry i: waveSizeList) {
         snprintf(temp,1023,"%d×%d (%s)",i.width,i.height,i.sys);
@@ -7642,6 +7644,7 @@ bool FurnaceGUI::loop() {
           }
         }
       }
+      popBigTextFont();
       ImGui::EndPopup();
     }
 

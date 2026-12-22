@@ -862,6 +862,7 @@ void FurnaceGUI::drawWaveList(bool asChild) {
     if (buttonSpace>=2.0f) {
       // add
       if (ImGui::Button(ICON_FA_PLUS "##WaveAdd",toolbarButton)) {
+        rememberPopupAnchor();
         doAction(GUI_ACTION_WAVE_LIST_ADD);
       }
       if (ImGui::IsItemHovered()) {

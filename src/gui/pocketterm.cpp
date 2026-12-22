@@ -364,10 +364,9 @@ ImVec2 FurnaceGUI::mobileControlsButtonSize(float stripWidth) {
   return ImVec2(stripWidth,buttonHeight);
 }
 
-// Big text: twice the normal size in PocketTerm mode, for prompts that
-// should be easy to read and tap, such as the "no instrument selected -
-// Open or Create New" screens and the instrument type list that "Create
-// New" pops up. Wrap the content in pushBigTextFont()/popBigTextFont().
+// Big text: twice the normal size in PocketTerm mode, for things that
+// should be easy to read and tap, such as the instrument type list that
+// the instrument list's "+" pops up. Wrap the content in pushBigTextFont()/popBigTextFont().
 // Stock Furnace keeps its usual size.
 void FurnaceGUI::pushBigTextFont() {
   float fontSize=0.0f; // 0 means "keep the current size"
@@ -386,8 +385,9 @@ void FurnaceGUI::popBigTextFont() {
 //
 // Stock Furnace opens some pop-ups (like the instrument type list) wherever
 // the mouse is. On a touch screen that lands them under your finger, off
-// to one side. In PocketTerm mode they open centered just below the button
-// that was tapped instead.
+// to one side, or partly off the screen. In PocketTerm mode they open just
+// below the button that was tapped, as wide as the screen beside the play
+// strip and never taller than the space left below: a long list scrolls.
 
 // Call right after the button that opens the pop-up was pressed.
 void FurnaceGUI::rememberPopupAnchor() {
@@ -404,13 +404,15 @@ void FurnaceGUI::placeNextPopupUnderAnchor() {
   const bool haveAnchor=(popupAnchorMax.x>0.0f || popupAnchorMax.y>0.0f);
   if (!haveAnchor) return;
 
+  const ImRect area=sceneArea();
   const float gap=ImGui::GetStyle().ItemSpacing.y;
-  const ImVec2 belowButtonCenter(
-    (popupAnchorMin.x+popupAnchorMax.x)*0.5f,
-    popupAnchorMax.y+gap
-  );
-  // pivot (0.5,0): the pop-up's top center sits at that point
-  ImGui::SetNextWindowPos(belowButtonCenter,ImGuiCond_Always,ImVec2(0.5f,0.0f));
+  // a button low on the screen would leave no room below it: start no
+  // lower than the middle, so the pop-up always gets half the screen
+  const float top=MIN(popupAnchorMax.y+gap,area.GetCenter().y);
+  const float width=area.GetWidth();
+  const float maxHeight=area.Max.y-top-gap;
+  ImGui::SetNextWindowPos(ImVec2(area.Min.x,top));
+  ImGui::SetNextWindowSizeConstraints(ImVec2(width,0.0f),ImVec2(width,maxHeight));
 }
 
 // --- sample editor ------------------------------------------------------
@@ -650,6 +652,10 @@ void FurnaceGUI::applyPocketTermStyle(ImGuiStyle& sty) {
   // tabs that don't fit used to shrink until their labels were cut off
   // ("OP1 ..."); now they keep their full labels and the tab bar scrolls
   sty.TabMinWidthShrink=FLT_MAX;
+
+  // scroll bars twice the stock width, easy to grab with a finger
+  const float scrollbarGrowth=2.0f;
+  sty.ScrollbarSize*=scrollbarGrowth;
 
   // list rows are taller than their text (dataListRowHeight): keep the
   // labels in the middle of the row
