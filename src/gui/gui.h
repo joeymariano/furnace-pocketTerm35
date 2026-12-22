@@ -3445,6 +3445,9 @@ class FurnaceGUI {
   bool beginTabBar(const char* id, ImGuiTabBarFlags flags=0);
   void drawTabBarArrows(const char* id);
   void channelSwapButton(int chan);
+  bool smallButton(const char* label);
+  float macroLeftColumnWidth(float labelWidth);
+  float mixerChipWidth(float stockWidth);
   float bitMacroHeight(const FurnaceGUIMacroDesc& macro);
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
   float fmAlgorithmBoxHeight();

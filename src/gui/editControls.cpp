@@ -573,7 +573,7 @@ void FurnaceGUI::drawEditControls() {
           ImGui::TableNextRow();
           ImGui::TableNextColumn();
           ImGui::AlignTextToFramePadding();
-          if (ImGui::SmallButton(changeCoarse?_("Coarse Step"):_("Edit Step"))) {
+          if (smallButton(changeCoarse?_("Coarse Step"):_("Edit Step"))) {
             changeCoarse=!changeCoarse;
           }
           ImGui::TableNextColumn();
@@ -746,7 +746,7 @@ void FurnaceGUI::drawEditControls() {
         }
 
         ImGui::SameLine();
-        if (ImGui::SmallButton(changeCoarse?_("Coarse Step"):_("Edit Step"))) {
+        if (smallButton(changeCoarse?_("Coarse Step"):_("Edit Step"))) {
           changeCoarse=!changeCoarse;
         }
         ImGui::SameLine();
@@ -871,7 +871,7 @@ void FurnaceGUI::drawEditControls() {
           }
         }
 
-        if (ImGui::SmallButton(changeCoarse?_("Coarse"):_("Step"))) {
+        if (smallButton(changeCoarse?_("Coarse"):_("Step"))) {
           changeCoarse=!changeCoarse;
         }
         ImGui::SetNextItemWidth(avail);
@@ -1047,7 +1047,7 @@ void FurnaceGUI::drawEditControls() {
         }
 
         ImGui::AlignTextToFramePadding();
-        if (ImGui::SmallButton(changeCoarse?_("Coarse"):_("Step"))) {
+        if (smallButton(changeCoarse?_("Coarse"):_("Step"))) {
           changeCoarse=!changeCoarse;
         }
         ImGui::SameLine();

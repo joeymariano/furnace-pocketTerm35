@@ -798,14 +798,15 @@ void FurnaceGUI::drawMacros(std::vector<FurnaceGUIMacroDesc>& macros, FurnaceGUI
           float next=ImGui::CalcTextSize(i.displayName).x+ImGui::GetStyle().ItemInnerSpacing.x*2.0f+ImGui::CalcTextSize(ICON_FA_CHEVRON_UP).x+ImGui::GetStyle().ItemSpacing.x*2.0f;
           if (next>precalcWidth) precalcWidth=next;
         }
-        ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,MAX(120.0f*dpiScale,precalcWidth));
+        ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,macroLeftColumnWidth(precalcWidth));
         ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,0.0);
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         float lenAvail=ImGui::GetContentRegionAvail().x;
         //ImGui::Dummy(ImVec2(120.0f*dpiScale,dpiScale));
         if (settings.autoMacroStepSize==0) {
-          ImGui::SetNextItemWidth(120.0f*dpiScale);
+          // PocketTerm: the whole column, room for the number beside its -/+
+          ImGui::SetNextItemWidth(settings.pocketTermMode?lenAvail:120.0f*dpiScale);
           if (ImGui::InputInt("##MacroPointSize",&macroPointSize,1,4)) {
             if (macroPointSize<1) macroPointSize=1;
             if (macroPointSize>256) macroPointSize=256;
@@ -849,7 +850,7 @@ void FurnaceGUI::drawMacros(std::vector<FurnaceGUIMacroDesc>& macros, FurnaceGUI
             ImGui::SetTooltip(_("index: %.2X"),i.macro->macroType);
           }
           ImGui::SameLine();
-          if (ImGui::SmallButton((i.macro->open&1)?(ICON_FA_CHEVRON_UP "##IMacroOpen"):(ICON_FA_CHEVRON_DOWN "##IMacroOpen"))) {
+          if (smallButton((i.macro->open&1)?(ICON_FA_CHEVRON_UP "##IMacroOpen"):(ICON_FA_CHEVRON_DOWN "##IMacroOpen"))) {
             i.macro->open^=1;
           }
           if (i.macro->open&1) {
@@ -931,13 +932,13 @@ void FurnaceGUI::drawMacros(std::vector<FurnaceGUIMacroDesc>& macros, FurnaceGUI
             ImGui::SetTooltip(_("index: %.2X"),i.macro->macroType);
           }
           ImGui::SameLine();
-          if (ImGui::SmallButton((i.macro->open&1)?(ICON_FA_CHEVRON_UP "##IMacroOpen"):(ICON_FA_CHEVRON_DOWN "##IMacroOpen"))) {
+          if (smallButton((i.macro->open&1)?(ICON_FA_CHEVRON_UP "##IMacroOpen"):(ICON_FA_CHEVRON_DOWN "##IMacroOpen"))) {
             i.macro->open^=1;
           }
 
           if (i.macro->open&1) {
             ImGui::SameLine();
-            BUTTON_TO_SET_MODE(ImGui::SmallButton);
+            BUTTON_TO_SET_MODE(smallButton);
           }
 
           drawMacroEdit(i,totalFit,availableWidth,index);

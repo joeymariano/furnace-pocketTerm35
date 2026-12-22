@@ -297,6 +297,7 @@ void FurnaceGUI::drawMixer() {
           if ((itemCalcWidth*e->song.systemLen)>realwidth) maxY-=ImGui::GetStyle().ScrollbarSize;
         }
         if (ImGui::BeginChild("##mixerPerChipContainer",ImVec2(0,0),0,ImGuiWindowFlags_HorizontalScrollbar)) {
+          const float chipWidth=mixerChipWidth(itemWidth); // PocketTerm: chips share the width
           for (int i=0; i<e->song.systemLen; i++) {
             if (settings.mixerLayout==0) {
               ImGui::GetWindowDrawList()->AddRectFilled(
@@ -307,7 +308,7 @@ void FurnaceGUI::drawMixer() {
               ImGui::Dummy(ImVec2(dpiScale,maxY));
               ImGui::SameLine();
             }
-            if (chipMixer(i,ImVec2(itemWidth,maxY))) MARK_MODIFIED;
+            if (chipMixer(i,ImVec2(chipWidth,maxY))) MARK_MODIFIED;
             if (settings.mixerLayout==0) ImGui::SameLine();
           }
         }

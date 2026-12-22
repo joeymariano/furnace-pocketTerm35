@@ -781,9 +781,9 @@ void FurnaceGUI::drawInsList(bool asChild) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         pushToggleColors(mobileMultiInsToggle);
-        // PocketTerm: a full-width row, as tall as the toolbar buttons
-        const bool selectMultiplePressed=settings.pocketTermMode?ImGui::Button("Select multiple",ImVec2(rowItemWidth(1),toolbarButton.y)):ImGui::SmallButton("Select multiple");
-        if (selectMultiplePressed) {
+        // PocketTerm: a full-width row
+        if (settings.pocketTermMode) ImGui::SetNextItemWidth(rowItemWidth(1));
+        if (smallButton("Select multiple")) {
           mobileMultiInsToggle=!mobileMultiInsToggle;
         }
         popToggleColors();

@@ -64,7 +64,7 @@ void FurnaceGUI::drawSpeed(bool asChild) {
       ImGui::TableNextRow();
       ImGui::TableNextColumn();
       ImGui::AlignTextToFramePadding();
-      if (ImGui::SmallButton(tempoView?_("Base Tempo##TempoOrHz"):_("Tick Rate##TempoOrHz"))) {
+      if (smallButton(tempoView?_("Base Tempo##TempoOrHz"):_("Tick Rate##TempoOrHz"))) {
         tempoView=!tempoView;
       }
       if (ImGui::IsItemHovered()) {
@@ -129,7 +129,7 @@ void FurnaceGUI::drawSpeed(bool asChild) {
       ImGui::TableNextColumn();
       ImGui::AlignTextToFramePadding();
       if (keepGrooveAlive || e->curSubSong->speeds.len>2) {
-        if (ImGui::SmallButton(_("Groove"))) {
+        if (smallButton(_("Groove"))) {
           e->lockEngine([this]() {
             e->curSubSong->speeds.len=1;
           });
@@ -140,7 +140,7 @@ void FurnaceGUI::drawSpeed(bool asChild) {
           ImGui::SetTooltip(_("click for one speed"));
         }
       } else if (e->curSubSong->speeds.len>1) {
-        if (ImGui::SmallButton(_("Speeds"))) {
+        if (smallButton(_("Speeds"))) {
           e->lockEngine([this]() {
             e->curSubSong->speeds.len=4;
             e->curSubSong->speeds.val[2]=e->curSubSong->speeds.val[0];
@@ -153,7 +153,7 @@ void FurnaceGUI::drawSpeed(bool asChild) {
           ImGui::SetTooltip(_("click for groove pattern"));
         }
       } else {
-        if (ImGui::SmallButton(_("Speed"))) {
+        if (smallButton(_("Speed"))) {
           e->lockEngine([this]() {
             e->curSubSong->speeds.len=2;
             e->curSubSong->speeds.val[1]=e->curSubSong->speeds.val[0];

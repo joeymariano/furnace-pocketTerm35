@@ -1286,3 +1286,59 @@ void FurnaceGUI::channelSwapButton(int chan) {
   MARK_MODIFIED;
   chanToMove=-1;
 }
+
+// --- small buttons ------------------------------------------------------------
+
+// Use instead of ImGui::SmallButton(). A small button drops the frame
+// padding above and below its text, so it stays smaller than a finger; in
+// PocketTerm mode it's a normal (finger-sized) button instead. Takes the
+// width from SetNextItemWidth, if one was set.
+bool FurnaceGUI::smallButton(const char* label) {
+  if (!settings.pocketTermMode) return ImGui::SmallButton(label);
+  const bool hasWidth=(GImGui->NextItemData.HasFlags & ImGuiNextItemDataFlags_HasWidth);
+  const float width=hasWidth?GImGui->NextItemData.Width:0.0f;
+  return ImGui::Button(label,ImVec2(width,0.0f));
+}
+
+// Width of the macro editor's left column (macro names, length, mode
+// buttons). `labelWidth` is stock Furnace's estimate for the widest name
+// plus its open/close button. PocketTerm: the open/close button is
+// finger-sized (wider than stock's estimate), and three finger-sized mode
+// buttons share a row, so the column must fit both.
+float FurnaceGUI::macroLeftColumnWidth(float labelWidth) {
+  const float stockMinimum=120.0f*dpiScale;
+  if (!settings.pocketTermMode) return MAX(stockMinimum,labelWidth);
+
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float labelWithBigButton=labelWidth+2.0f*style.FramePadding.x;
+  const float threeButtons=3.0f*fingerSize()+2.0f*style.ItemSpacing.x;
+  return MAX(labelWithBigButton,threeButtons);
+}
+
+// --- mixer ------------------------------------------------------------------
+
+// The `size.x` to hand to chipMixer for each chip (horizontal layout).
+// Stock: a fixed width. With finger-sized padding that left the volume
+// slider and level meter about 29px wide. In PocketTerm mode the chips
+// share the width left beside Master Volume, and every bar stays at
+// least finger-wide (wider chips then scroll sideways).
+// Call inside "##mixerPerChipContainer", before the first chip.
+float FurnaceGUI::mixerChipWidth(float stockWidth) {
+  if (!settings.pocketTermMode || settings.mixerLayout!=0 || e->song.systemLen<1) return stockWidth;
+
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float pad=style.FramePadding.x;
+  // the chip name, written sideways, under the invert checkbox (as in chipMixer)
+  const float nameStripWidth=ImGui::GetFontSize()+2.0f*pad;
+  const bool hasMeterBar=(settings.mixerStyle==1); // a level meter beside the slider
+
+  // each chip also gets a 1px separator and the gaps around it
+  const float separatorAndGaps=dpiScale+2.0f*style.ItemSpacing.x;
+  const float share=ImGui::GetContentRegionAvail().x/e->song.systemLen-separatorAndGaps;
+
+  // chipMixer's drawn width, worked back to size.x: with a meter bar it is
+  // 2*size.x - nameStripWidth + 2.5*pad, otherwise size.x + 1.5*pad
+  const float fillWidth=hasMeterBar?(share+nameStripWidth-2.5f*pad)*0.5f:(share-1.5f*pad);
+  const float fingerWideBars=nameStripWidth+fingerSize(); // slider = size.x - nameStripWidth
+  return MAX(fillWidth,fingerWideBars);
+}

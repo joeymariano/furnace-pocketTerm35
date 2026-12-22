@@ -51,7 +51,7 @@ void FurnaceGUI::drawSubSongs(bool asChild) {
           }
           ImGui::TableNextColumn();
           ImGui::PushID(i);
-          if (ImGui::SmallButton(ICON_FA_ARROW_UP "##SubUp")) {
+          if (smallButton(ICON_FA_ARROW_UP "##SubUp")) {
             e->moveSubSongUp(i);
             MARK_MODIFIED;
           }
@@ -59,7 +59,7 @@ void FurnaceGUI::drawSubSongs(bool asChild) {
             ImGui::SetTooltip(_("Move up"));
           }
           ImGui::SameLine();
-          if (ImGui::SmallButton(ICON_FA_ARROW_DOWN "##SubDown")) {
+          if (smallButton(ICON_FA_ARROW_DOWN "##SubDown")) {
             e->moveSubSongDown(i);
             MARK_MODIFIED;
           }
