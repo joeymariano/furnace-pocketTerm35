@@ -1118,7 +1118,7 @@ void FurnaceGUI::drawMobileSongContent() {
   }
   // PocketTerm: continue the menu's grid; stock starts a new line here
   if (settings.pocketTermMode) toolbarSameLine(fileButton);
-  if (ImGui::Button(_("Restore Backup"),fileButton)) {
+  if (ImGui::Button(_("Restore Backup"),spanToolbarCells(fileButton,2))) {
     mobileMenuOpen=false;
     doAction(GUI_ACTION_OPEN_BACKUP);
   }

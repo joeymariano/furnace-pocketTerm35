@@ -318,18 +318,32 @@ void FurnaceGUI::drawMixer() {
       if (ImGui::BeginTabItem(_("Patchbay"))) {
         std::map<unsigned int,ImVec2> portPos;
 
-        if (ImGui::BeginTable("PatchbayOptions",3)) {
-          ImGui::TableNextRow();
-          ImGui::TableNextColumn();
+        // stock: 3 equal columns. PocketTerm: the labels are too long for
+        // that, so each takes the width it needs and wraps if it doesn't fit
+        const bool wrapOptions=settings.pocketTermMode;
+        auto nextOption=[this,wrapOptions](const char* label) {
+          if (!wrapOptions) {
+            ImGui::TableNextColumn();
+            return;
+          }
+          const float box=ImGui::GetFrameHeight();
+          const float labelWidth=ImGui::CalcTextSize(label).x;
+          toolbarSameLine(ImVec2(box+ImGui::GetStyle().ItemInnerSpacing.x+labelWidth,box));
+        };
+        if (wrapOptions || ImGui::BeginTable("PatchbayOptions",3)) {
+          if (!wrapOptions) {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+          }
           if (ImGui::Checkbox(_("Automatic patchbay"),&e->song.patchbayAuto)) {
             if (e->song.patchbayAuto) e->autoPatchbayP();
             MARK_MODIFIED;
           }
-          ImGui::TableNextColumn();
+          nextOption(_("Display hidden ports"));
           ImGui::Checkbox(_("Display hidden ports"),&displayHiddenPorts);
-          ImGui::TableNextColumn();
+          nextOption(_("Display internal"));
           ImGui::Checkbox(_("Display internal"),&displayInternalPorts);
-          ImGui::EndTable();
+          if (!wrapOptions) ImGui::EndTable();
         }
 
         hoveredPortSet=0x1fff;
@@ -590,8 +604,14 @@ bool FurnaceGUI::chipMixer(int which, ImVec2 size) {
       ImGui::NewLine();
 
       float volSliderHeight=size.y-ImGui::GetStyle().FramePadding.y*7-textHeight*2;
+      // PocketTerm: down to the two panning sliders, with no space left over
+      if (settings.pocketTermMode) volSliderHeight=size.y-2.0f*ImGui::GetFrameHeightWithSpacing();
 
-      VerticalText(volSliderHeight-(ImGui::GetCursorPosY()-curPos.y),true,"%s",e->getSystemName(e->song.system[which]));
+      const char* chipName=e->getSystemName(e->song.system[which]);
+      const float nameLength=volSliderHeight-(ImGui::GetCursorPosY()-curPos.y);
+      ImGui::PushFont(NULL,mixerNameFontSize(chipName,nameLength)); // PocketTerm: shrinks to fit
+      VerticalText(nameLength,true,"%s",chipName);
+      ImGui::PopFont();
 
       ImGui::SameLine();
 

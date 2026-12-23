@@ -346,17 +346,19 @@ void FurnaceGUI::drawUserPresets() {
 
     if (userCategory==NULL) {
       ImGui::Text(_("Error! User category does not exist!"));
-    } else if (ImGui::BeginTable("UserPresets",2,ImGuiTableFlags_BordersInnerV,ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()))) {
-      ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch,0.25f);
-      ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,0.75f);
+    } else if (ImGui::BeginTable("UserPresets",2,ImGuiTableFlags_BordersInnerV,ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-userPresetsFooterHeight()))) {
+      const float listShare=settings.pocketTermMode?0.35f:0.25f; // PocketTerm: room for two finger-sized buttons
+      ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch,listShare);
+      ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,1.0f-listShare);
       // preset list
       ImGui::TableNextRow();
       ImGui::TableNextColumn();
-      if (ImGui::BeginChild("UList",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()))) {
+      if (ImGui::BeginChild("UList",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-userPresetsFooterHeight()))) {
         ImGui::AlignTextToFramePadding();
         ImGui::Text(_("Systems"));
-        ImGui::SameLine();
-        if (ImGui::Button(ICON_FA_PLUS "##AddPreset")) {
+        stackedSameLine(); // PocketTerm: the two buttons share the row below
+        const ImVec2 addButton=gridButtonSize(2);
+        if (ImGui::Button(ICON_FA_PLUS "##AddPreset",addButton)) {
           userCategory->systems.push_back(FurnaceGUISysDef(_("New Preset"),{}));
           selectedUserPreset.clear();
           selectedUserPreset.push_back(userCategory->systems.size()-1);
@@ -365,7 +367,7 @@ void FurnaceGUI::drawUserPresets() {
           ImGui::SetTooltip(_("Add a new preset"));
         }
         ImGui::SameLine();
-        if (ImGui::Button(ICON_FA_UPLOAD)) {
+        if (ImGui::Button(ICON_FA_UPLOAD,addButton)) {
           userCategory->systems.push_back(FurnaceGUISysDef(e->song.systemName.c_str(),{}));
           FurnaceGUISysDef* cur = &userCategory->systems[userCategory->systems.size()-1];
           for (int i=0; i<e->song.systemLen; i++) { // get systems and flags
@@ -400,7 +402,7 @@ void FurnaceGUI::drawUserPresets() {
 
       // editor
       ImGui::TableNextColumn();
-      if (ImGui::BeginChild("UEdit",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-ImGui::GetFrameHeightWithSpacing()))) {
+      if (ImGui::BeginChild("UEdit",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-userPresetsFooterHeight()))) {
         if (selectedUserPreset.empty()) {
           ImGui::Text(_("select a preset"));
         } else {
@@ -411,7 +413,9 @@ void FurnaceGUI::drawUserPresets() {
             ImGui::AlignTextToFramePadding();
             ImGui::Text(_("Name"));
             ImGui::SameLine();
-            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x-ImGui::CalcTextSize(_("Remove")).x-ImGui::GetStyle().ItemSpacing.x*2.0-ImGui::GetStyle().ItemInnerSpacing.x*2.0);
+            // PocketTerm: buttons have more padding than stock leaves room for
+            const float removeButton=settings.pocketTermMode?labelButtonSize(_("Remove")).x:(ImGui::CalcTextSize(_("Remove")).x+ImGui::GetStyle().ItemSpacing.x+ImGui::GetStyle().ItemInnerSpacing.x*2.0);
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x-removeButton-ImGui::GetStyle().ItemSpacing.x);
             ImGui::InputText("##PName",&preset->name);
             ImGui::SameLine();
             pushDestColor();
@@ -434,7 +438,8 @@ void FurnaceGUI::drawUserPresets() {
               ImGui::PushID(i);
 
               tempID=fmt::sprintf("%s##USystem",getSystemName(chip.sys));
-              ImGui::Button(tempID.c_str(),ImVec2(ImGui::GetContentRegionAvail().x-ImGui::CalcTextSize(_("Invert")).x-ImGui::GetFrameHeightWithSpacing()*2.0-ImGui::GetStyle().ItemSpacing.x*2.0,0));
+              const float chipNameWidth=ImGui::GetContentRegionAvail().x-ImGui::CalcTextSize(_("Invert")).x-ImGui::GetFrameHeightWithSpacing()*2.0-ImGui::GetStyle().ItemSpacing.x*2.0;
+              ImGui::Button(tempID.c_str(),ImVec2(stackedInputWidth(chipNameWidth),0)); // PocketTerm: a row of its own
               if (ImGui::BeginPopupContextItem("SysPickerCU",ImGuiPopupFlags_MouseButtonLeft)) {
                 DivSystem picked=systemPicker(false);
                 if (picked!=DIV_SYSTEM_NULL) {
@@ -445,7 +450,7 @@ void FurnaceGUI::drawUserPresets() {
                 ImGui::EndPopup();
               }
 
-              ImGui::SameLine();
+              stackedSameLine();
               if (ImGui::Checkbox(_("Invert"),&doInvert)) {
                 chip.vol=-chip.vol;
                 mustBake=true;
@@ -554,21 +559,24 @@ void FurnaceGUI::drawUserPresets() {
       ImGui::EndTable();
     }
 
-    if (ImGui::Button(_("Save and Close"))) {
+    const ImVec2 footerButton=gridButtonSize(2); // PocketTerm: 2 rows of 2
+    if (ImGui::Button(_("Save and Close"),footerButton)) {
       userPresetsOpen=false;
     }
-    ImGui::SameLine();
-    ImGui::Dummy(ImVec2(8.0f*dpiScale,1.0f));
-    ImGui::SameLine();
-    if (ImGui::Button(_("Import"))) {
+    if (!settings.pocketTermMode) {
+      ImGui::SameLine();
+      ImGui::Dummy(ImVec2(8.0f*dpiScale,1.0f));
+    }
+    toolbarSameLine(footerButton);
+    if (ImGui::Button(_("Import"),footerButton)) {
       openFileDialog(GUI_FILE_IMPORT_USER_PRESETS);
     }
-    ImGui::SameLine();
-    if (ImGui::Button(_("Import (replace)"))) {
+    toolbarSameLine(footerButton);
+    if (ImGui::Button(_("Import (replace)"),footerButton)) {
       openFileDialog(GUI_FILE_IMPORT_USER_PRESETS_REPLACE);
     }
-    ImGui::SameLine();
-    if (ImGui::Button(_("Export"))) {
+    toolbarSameLine(footerButton);
+    if (ImGui::Button(_("Export"),footerButton)) {
       openFileDialog(GUI_FILE_EXPORT_USER_PRESETS);
     }
   }

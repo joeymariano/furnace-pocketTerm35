@@ -571,7 +571,7 @@ void FurnaceGUI::drawSampleEdit() {
       }
 
       String sampleIndex=fmt::sprintf("%d",curSample);
-      ImGui::SetNextItemWidth(72.0f*dpiScale);
+      ImGui::SetNextItemWidth(itemPickerWidth());
       if (ImGui::BeginCombo("##SampleSelect",sampleIndex.c_str())) {
         String name;
         for (size_t i=0;i<e->song.sample.size();i++) {
@@ -1700,14 +1700,15 @@ void FurnaceGUI::drawSampleEdit() {
       }
       endSampleToolGroup();
 
-      sameLineMaybe(ImGui::CalcTextSize("Zoom").x+150.0f*dpiScale+ImGui::CalcTextSize("100%").x);
+      // PocketTerm: always on a row of its own, so the number has room
+      sameLineMaybe(settings.pocketTermMode?FLT_MAX:(ImGui::CalcTextSize("Zoom").x+150.0f*dpiScale+ImGui::CalcTextSize("100%").x));
       double zoomPercent=100.0/sampleZoom;
       bool checkZoomLimit=false;
       ImGui::AlignTextToFramePadding();
       ImGui::Text(_("Zoom"));
       ImGui::SameLine();
-      ImGui::SetNextItemWidth(150.0f*dpiScale);
-      if (ImGui::InputDouble("##SZoom",&zoomPercent,zoomPercent/8.0,20.0,"%g%%")) {
+      ImGui::SetNextItemWidth(sampleZoomInputWidth());
+      if (ImGui::InputDouble("##SZoom",&zoomPercent,zoomPercent/8.0,20.0,sampleZoomFormat(zoomPercent))) {
         if (zoomPercent>10000.0) zoomPercent=10000.0;
         if (zoomPercent<0.01) zoomPercent=0.01;
         sampleZoom=100.0/zoomPercent;
@@ -1797,6 +1798,8 @@ void FurnaceGUI::drawSampleEdit() {
           } else {
             t=fmt::sprintf("%dms",timeMs);
           }
+          // PocketTerm: no half label at the right edge
+          if (settings.pocketTermMode && pos.x+ImGui::CalcTextSize(t.c_str()).x>maxArea.x) break;
           dl->AddText(pos,color,t.c_str());
         }
       }

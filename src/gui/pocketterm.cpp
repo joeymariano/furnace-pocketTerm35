@@ -176,11 +176,30 @@ float FurnaceGUI::rowItemWidth(int itemCount) {
 // grid (see toolbarSameLine). Returns (0,0) when PocketTerm mode is off,
 // which tells ImGui to size the button to its label: stock behavior.
 ImVec2 FurnaceGUI::toolbarButtonSize() {
-  if (!settings.pocketTermMode) {
-    return ImVec2(0.0f,0.0f);
-  }
+  return gridButtonSize(mobileMenuColumns());
+}
 
-  return ImVec2(rowItemWidth(mobileMenuColumns()),mobileMenuTabHeight());
+// The same for a grid with another number of columns, for labels too long
+// for the toolbar's 4 (e.g. "De-duplicate patterns").
+ImVec2 FurnaceGUI::gridButtonSize(int columns) {
+  if (!settings.pocketTermMode) return ImVec2(0.0f,0.0f);
+  return ImVec2(rowItemWidth(columns),mobileMenuTabHeight());
+}
+
+// Size of a toolbar button with a long label ("Restore Backup") that takes
+// several cells of the grid, and the gaps between them.
+ImVec2 FurnaceGUI::spanToolbarCells(const ImVec2& buttonSize, int cells) {
+  if (!settings.pocketTermMode) return buttonSize;
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  return ImVec2(buttonSize.x*cells+gap*(cells-1),buttonSize.y);
+}
+
+// How big ImGui makes a button for this label. For toolbarSameLine() in
+// rows of buttons that aren't on a grid.
+ImVec2 FurnaceGUI::labelButtonSize(const char* label) {
+  const ImVec2 padding=ImGui::GetStyle().FramePadding;
+  const ImVec2 textSize=ImGui::CalcTextSize(label,NULL,true);
+  return ImVec2(textSize.x+2.0f*padding.x,textSize.y+2.0f*padding.y);
 }
 
 // Use between toolbar buttons instead of ImGui::SameLine().
@@ -201,6 +220,38 @@ void FurnaceGUI::toolbarSameLine(const ImVec2& buttonSize) {
   if (nextButtonRight<=rightEdge+0.5f) {
     ImGui::SameLine();
   }
+}
+
+// --- number boxes and pickers ----------------------------------------------
+//
+// Stock widths are for small text and thin padding. With finger-sized
+// controls, the arrow of a picker or the -/+ buttons of a number box fill
+// all of a stock width, and no room is left for the number itself.
+
+// Width of the picker with the current instrument's or sample's number:
+// room for the number beside the finger-sized arrow.
+float FurnaceGUI::itemPickerWidth() {
+  if (!settings.pocketTermMode) return 72.0f*dpiScale;
+  return 2.5f*fingerSize();
+}
+
+// Width of a number box without -/+ buttons that fits its widest number.
+float FurnaceGUI::numberInputWidth(float stockWidth, const char* widestNumber) {
+  if (!settings.pocketTermMode) return stockWidth;
+  return labelButtonSize(widestNumber).x; // a box pads its text like a button
+}
+
+// Things that sit side by side in stock but don't fit that way in
+// PocketTerm mode (e.g. the two Virtual Tempo boxes) go under each other,
+// each as wide as the space it's in.
+float FurnaceGUI::stackedInputWidth(float stockWidth) {
+  if (!settings.pocketTermMode) return stockWidth;
+  return ImGui::GetContentRegionAvail().x;
+}
+
+// Use between them instead of ImGui::SameLine().
+void FurnaceGUI::stackedSameLine() {
+  if (!settings.pocketTermMode) ImGui::SameLine();
 }
 
 // --- instrument, wave and sample lists --------------------------------------
@@ -539,6 +590,25 @@ float FurnaceGUI::sampleViewHeight(float leftoverHeight) {
   // the selection inputs get their own row under the waveform: leave room
   const float selectionRow=ImGui::GetFrameHeightWithSpacing();
   return MAX(leftoverHeight-selectionRow,sampleViewMinShareOfScreen*canvasH);
+}
+
+// Width of the Zoom box. PocketTerm: Zoom has a row of its own, and the box
+// takes what the "100%"/"Auto" and "..." buttons after it leave.
+float FurnaceGUI::sampleZoomInputWidth() {
+  if (!settings.pocketTermMode) return 150.0f*dpiScale;
+
+  const float resetButton=MAX(labelButtonSize("100%").x,labelButtonSize("Auto").x);
+  const float menuButton=MAX(labelButtonSize(ICON_FA_ELLIPSIS_H).x,ImGui::GetFrameHeight());
+  const float gaps=2.0f*ImGui::GetStyle().ItemSpacing.x;
+  const float rounding=1.0f; // so the last button isn't a hair too wide and wraps
+  return ImGui::GetContentRegionAvail().x-resetButton-menuButton-gaps-rounding;
+}
+
+// Stock shows up to 6 digits ("43.8141%"). PocketTerm: 3, or whole numbers
+// from 1000% up, so it always fits beside the finger-sized -/+ buttons.
+const char* FurnaceGUI::sampleZoomFormat(double zoomPercent) {
+  if (!settings.pocketTermMode) return "%g%%";
+  return (zoomPercent<999.5)?"%.3g%%":"%.0f%%";
 }
 
 // --- wavetable editor -----------------------------------------------------
@@ -1383,6 +1453,73 @@ float FurnaceGUI::mixerChipWidth(float stockWidth) {
   const float fillWidth=hasMeterBar?(share+nameStripWidth-2.5f*pad)*0.5f:(share-1.5f*pad);
   const float fingerWideBars=nameStripWidth+fingerSize(); // slider = size.x - nameStripWidth
   return MAX(fillWidth,fingerWideBars);
+}
+
+// Text size for a chip's name, written sideways beside its volume slider.
+// PocketTerm: shrunk just enough to show the whole name, but never below
+// a readable size. 0 means "keep the current size".
+float FurnaceGUI::mixerNameFontSize(const char* name, float maxLength) {
+  if (!settings.pocketTermMode) return 0.0f;
+  const float smallestReadable=14.0f*dpiScale;
+  // try each size: letter widths are rounded to whole pixels, so the
+  // length doesn't shrink evenly with the size
+  float fontSize=ImGui::GetFontSize();
+  while (fontSize>smallestReadable) {
+    ImGui::PushFont(NULL,fontSize);
+    const float length=ImGui::CalcTextSize(name).x;
+    ImGui::PopFont();
+    if (length<=maxLength) break;
+    fontSize-=1.0f;
+  }
+  return fontSize;
+}
+
+// --- Chips screen -------------------------------------------------------------
+//
+// Under each chip's name is a row with its channel lights and an arrow that
+// opens the chip's settings. Stock makes the arrow as tall as the lights
+// (16px). In PocketTerm mode it's a finger-sized button at the right edge,
+// with the lights in the middle of the row beside it.
+
+// How much of the row the arrow takes, gap included.
+float FurnaceGUI::sysConfigToggleWidth() {
+  const float gap=ImGui::GetStyle().ItemSpacing.x;
+  if (!settings.pocketTermMode) return ImGui::CalcTextSize(ICON_FA_CHEVRON_DOWN).x+gap;
+  return fingerSize()+gap;
+}
+
+// Call right before drawing the lights.
+void FurnaceGUI::centerSystemLEDs() {
+  if (!settings.pocketTermMode) return;
+  const float lightHeight=settings.iconSize*dpiScale; // as in drawSystemChannelInfo
+  ImGui::SetCursorPosY(ImGui::GetCursorPosY()+MAX(0.0f,(fingerSize()-lightHeight)*0.5f));
+}
+
+// The arrow. Returns true when tapped. `rowStart` is where the row began
+// (ImGui::GetCursorPos() before the lights).
+bool FurnaceGUI::sysConfigToggle(bool opened, const ImVec2& rowStart, float stockHeight) {
+  const char* label=opened?(ICON_FA_CHEVRON_UP "###OpenThing"):(ICON_FA_CHEVRON_DOWN "###OpenThing");
+  if (!settings.pocketTermMode) {
+    ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign,ImVec2(0.5f,0.5f));
+    const bool tapped=ImGui::Selectable(label,false,0,ImVec2(0,stockHeight));
+    ImGui::PopStyleVar();
+    return tapped;
+  }
+
+  const float side=fingerSize();
+  ImGui::SetCursorPos(rowStart);
+  ImGui::SetCursorPosX(rowStart.x+ImGui::GetContentRegionAvail().x-side);
+  return ImGui::Button(label,ImVec2(side,side));
+}
+
+// --- user presets -------------------------------------------------------------
+
+// Height to keep free for the buttons at the bottom (Save and Close,
+// Import, Import (replace), Export). They don't fit on one row in
+// PocketTerm mode: 2 rows of 2.
+float FurnaceGUI::userPresetsFooterHeight() {
+  const int rows=settings.pocketTermMode?2:1;
+  return rows*ImGui::GetFrameHeightWithSpacing();
 }
 
 // --- space between sections ---------------------------------------------------

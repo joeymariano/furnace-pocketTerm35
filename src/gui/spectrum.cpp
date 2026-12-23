@@ -96,8 +96,11 @@ void FurnaceGUI::drawSpectrum() {
             snprintf(buf,16,"%d",(int)i);
           }
           float x=ImGui::CalcTextSize(buf).x;
+          float labelX=pos-x/2;
+          // PocketTerm: keep the last label inside the window
+          if (settings.pocketTermMode) labelX=MIN(labelX,size.x-x);
           if (pos-prevPos>x || (j%9)==0) dl->AddText(
-            origin+ImVec2(pos-x/2,size.y),
+            origin+ImVec2(labelX,size.y),
             ImGui::GetColorU32(ImGuiCol_Text),
             buf
           );

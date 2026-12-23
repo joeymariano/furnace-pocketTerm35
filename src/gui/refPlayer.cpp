@@ -217,7 +217,8 @@ void FurnaceGUI::drawRefPlayer() {
     popToggleColors();
     e->setFilePlayerSync(filePlayerSync);
 
-    ImGui::SameLine();
+    stackedSameLine(); // PocketTerm: a row of its own, so the slider's text fits
+    if (settings.pocketTermMode) ImGui::AlignTextToFramePadding();
     ImGui::Text(_("Mix:"));
     
     float vol=fp->getVolume();

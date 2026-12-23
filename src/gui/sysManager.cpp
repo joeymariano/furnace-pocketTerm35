@@ -148,19 +148,19 @@ void FurnaceGUI::drawSysManager() {
 
         // channel LEDs and chip config button
         float height=0;
+        const ImVec2 ledRowStart=ImGui::GetCursorPos();
         if (settings.rackShowLEDs) {
-          height=drawSystemChannelInfo(sysDef,dispatchOff,ImGui::GetContentRegionAvail().x-(ImGui::CalcTextSize(ICON_FA_CHEVRON_DOWN).x+ImGui::GetStyle().ItemSpacing.x),e->song.systemChans[i]);
+          centerSystemLEDs();
+          height=drawSystemChannelInfo(sysDef,dispatchOff,ImGui::GetContentRegionAvail().x-sysConfigToggleWidth(),e->song.systemChans[i]);
         }
 
         ImGuiID openedID=ImGui::GetID("OpenSysConfig");
         bool opened=openedConfig->GetBool(openedID,false);
         ImGui::SameLine();
-        ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign,ImVec2(0.5f,0.5f));
-        if (ImGui::Selectable(opened?(ICON_FA_CHEVRON_UP "###OpenThing"):(ICON_FA_CHEVRON_DOWN "###OpenThing"),false,0,ImVec2(0,height))) {
+        if (sysConfigToggle(opened,ledRowStart,height)) {
           opened=!opened;
           openedConfig->SetBool(openedID,opened);
         }
-        ImGui::PopStyleVar();
 
         if (opened) {
           sectionBreak(); // PocketTerm: a gap, not a line

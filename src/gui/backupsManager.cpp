@@ -207,13 +207,13 @@ void FurnaceGUI::drawBackupsManager() {
     ImGui::AlignTextToFramePadding();
     ImGui::Text(_("Purge before:"));
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(60.0f*dpiScale);
+    ImGui::SetNextItemWidth(numberInputWidth(60.0f*dpiScale,"0000"));
     if (ImGui::InputInt("##PYear",&purgeYear,0,0)) purgeDateChanged=true;
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(40.0f*dpiScale);
+    ImGui::SetNextItemWidth(numberInputWidth(40.0f*dpiScale,"00"));
     if (ImGui::InputInt("##PMonth",&purgeMonth,0,0)) purgeDateChanged=true;
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(40.0f*dpiScale);
+    ImGui::SetNextItemWidth(numberInputWidth(40.0f*dpiScale,"00"));
     if (ImGui::InputInt("##PDay",&purgeDay,0,0)) purgeDateChanged=true;
 
     if (purgeDateChanged) {
