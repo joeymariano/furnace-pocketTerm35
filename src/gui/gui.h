@@ -3442,6 +3442,12 @@ class FurnaceGUI {
   float waveSizeInputWidth(bool isLastInput);
   float waveViewHeight(float leftoverHeight);
   ImGuiChildFlags waveGenChildFlags();
+  float sampleMapHeight();
+  ImGuiTableFlags sampleMapTableFlags();
+  float sampleMapTitleHeight();
+  ImVec2 reserveSampleMapTitles();
+  void drawSampleMapTitles(const ImVec2& pos, bool isDPCM);
+  bool sampleMapCell(const char* label, bool selected);
   const char* fitSliderLabel(const char* label, String& hiddenLabel);
   float fingerSize();
   void applyFingerSizeStyle();

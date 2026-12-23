@@ -599,6 +599,73 @@ ImGuiChildFlags FurnaceGUI::waveGenChildFlags() {
   return ImGuiChildFlags_AutoResizeY;
 }
 
+// --- sample map (Instrument screen, Sample tab) -----------------------------
+
+// Height of the sample map table. Stock (0): whatever is left in the window.
+// In PocketTerm mode the screen scrolls and leaves almost nothing, so the
+// map gets a fixed share of the screen and scrolls inside it.
+static const float sampleMapShareOfScreen=0.7f; // of canvasH
+
+float FurnaceGUI::sampleMapHeight() {
+  if (!settings.pocketTermMode) return 0.0f;
+  return sampleMapShareOfScreen*canvasH-sampleMapTitleHeight();
+}
+
+// Stock draws a grid. PocketTerm has no lines; padding at the sides keeps
+// the text off the edges instead.
+ImGuiTableFlags FurnaceGUI::sampleMapTableFlags() {
+  const ImGuiTableFlags flags=ImGuiTableFlags_ScrollY|ImGuiTableFlags_SizingStretchSame;
+  return flags|(settings.pocketTermMode?ImGuiTableFlags_PadOuterX:ImGuiTableFlags_Borders);
+}
+
+// The column titles. In stock they're the table's first row, so the scroll
+// bar runs up beside them. In PocketTerm mode they are a bar of their own
+// above the table, and the scroll bar starts below it.
+float FurnaceGUI::sampleMapTitleHeight() {
+  return ImGui::GetTextLineHeight()+2.0f*ImGui::GetStyle().CellPadding.y;
+}
+
+// Leaves room for the title bar above the table and returns where it goes.
+ImVec2 FurnaceGUI::reserveSampleMapTitles() {
+  const ImVec2 pos=ImGui::GetCursorScreenPos();
+  if (settings.pocketTermMode) {
+    ImGui::SetCursorScreenPos(ImVec2(pos.x,pos.y+sampleMapTitleHeight()));
+  }
+  return pos;
+}
+
+// Call just before EndTable(): only then are the column positions known.
+void FurnaceGUI::drawSampleMapTitles(const ImVec2& pos, bool isDPCM) {
+  if (!settings.pocketTermMode) return;
+
+  const char* const noteTitles[]={"","#",_("note"),_("sample name")};
+  const char* const dpcmTitles[]={"","#",_("pitch"),_("delta"),_("sample name")};
+  const char* const* titles=isDPCM?dpcmTitles:noteTitles;
+
+  // the table scrolls in a window of its own; the titles are outside it
+  const ImGuiTable* table=ImGui::GetCurrentTable();
+  ImDrawList* dl=table->OuterWindow->DrawList;
+  const ImVec2 barEnd(table->OuterRect.Max.x,pos.y+sampleMapTitleHeight());
+  dl->AddRectFilled(pos,barEnd,ImGui::GetColorU32(ImGuiCol_TableHeaderBg));
+  for (int i=0; i<table->ColumnsCount; i++) {
+    const ImVec2 textPos(table->Columns[i].WorkMinX,pos.y+ImGui::GetStyle().CellPadding.y);
+    dl->AddText(textPos,ImGui::GetColorU32(ImGuiCol_Text),titles[i]);
+  }
+}
+
+// One tappable number or note in the sample map. Stock cells are only as
+// big as their text; PocketTerm cells are at least finger-sized.
+bool FurnaceGUI::sampleMapCell(const char* label, bool selected) {
+  if (!settings.pocketTermMode) return ImGui::Selectable(label,selected);
+
+  // the row moves text down to line up with the sample picker; this cell
+  // is as tall as the picker and centers its own text, so start at the top
+  ImGui::GetCurrentWindow()->DC.CurrLineTextBaseOffset=0.0f;
+  const float labelWidth=ImGui::CalcTextSize(label,NULL,true).x;
+  const ImVec2 cellSize(MAX(labelWidth,fingerSize()),fingerSize());
+  return ImGui::Selectable(label,selected,ImGuiSelectableFlags_SpanAvailWidth,cellSize);
+}
+
 // --- slider labels ---------------------------------------------------------
 //
 // A slider's label sits to its right, in whatever room the slider leaves

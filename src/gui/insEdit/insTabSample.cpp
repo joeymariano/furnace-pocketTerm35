@@ -209,30 +209,33 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
       if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) sampleMapFocused=false;
       if (curWindowLast!=GUI_WINDOW_INS_EDIT) sampleMapFocused=false;
       if (!sampleMapFocused) sampleMapDigit=0;
-      if (ImGui::BeginTable("NoteMap",(ins->type==DIV_INS_NES)?5:4,ImGuiTableFlags_ScrollY|ImGuiTableFlags_Borders|ImGuiTableFlags_SizingStretchSame)) {
+      const ImVec2 mapTitlePos=reserveSampleMapTitles(); // PocketTerm: titles above the table
+      if (ImGui::BeginTable("NoteMap",(ins->type==DIV_INS_NES)?5:4,sampleMapTableFlags(),ImVec2(0.0f,sampleMapHeight()))) {
         ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthFixed);
         if (ins->type==DIV_INS_NES) ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("c4",ImGuiTableColumnFlags_WidthStretch);
 
-        ImGui::TableSetupScrollFreeze(0,1);
+        if (!settings.pocketTermMode) { // PocketTerm: drawSampleMapTitles()
+          ImGui::TableSetupScrollFreeze(0,1);
 
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
-        ImGui::TableNextColumn();
-        ImGui::TableNextColumn();
-        ImGui::Text("#");
-        if (ins->type==DIV_INS_NES) {
+          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
           ImGui::TableNextColumn();
-          ImGui::Text(_("pitch"));
           ImGui::TableNextColumn();
-          ImGui::Text(_("delta"));
-        } else {
+          ImGui::Text("#");
+          if (ins->type==DIV_INS_NES) {
+            ImGui::TableNextColumn();
+            ImGui::Text(_("pitch"));
+            ImGui::TableNextColumn();
+            ImGui::Text(_("delta"));
+          } else {
+            ImGui::TableNextColumn();
+            ImGui::Text(_("note"));
+          }
           ImGui::TableNextColumn();
-          ImGui::Text(_("note"));
+          ImGui::Text(_("sample name"));
         }
-        ImGui::TableNextColumn();
-        ImGui::Text(_("sample name"));
         int sampleMapMin=sampleMapSelStart;
         int sampleMapMax=sampleMapSelEnd;
         if (sampleMapMin>sampleMapMax) {
@@ -260,7 +263,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
           ImGui::PushFont(patFont);
           ImGui::AlignTextToFramePadding();
           ImGui::SetNextItemWidth(ImGui::CalcTextSize("00000").x);
-          ImGui::Selectable(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==0 && i>=sampleMapMin && i<=sampleMapMax));
+          sampleMapCell(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==0 && i>=sampleMapMin && i<=sampleMapMax));
           if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
             sampleMapFocused=true;
             sampleMapColumn=0;
@@ -313,7 +316,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
             } else {
               sName=fmt::sprintf(" %2d ##SD1%d",sampleMap.dpcmFreq,i);
             }
-            ImGui::Selectable(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==2 && i>=sampleMapMin && i<=sampleMapMax));
+            sampleMapCell(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==2 && i>=sampleMapMin && i<=sampleMapMax));
 
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
               sampleMapFocused=true;
@@ -367,7 +370,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
             } else {
               sName=fmt::sprintf(" %2X ##SD2%d",sampleMap.dpcmDelta,i);
             }
-            ImGui::Selectable(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==3 && i>=sampleMapMin && i<=sampleMapMax));
+            sampleMapCell(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==3 && i>=sampleMapMin && i<=sampleMapMax));
 
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
               sampleMapFocused=true;
@@ -420,7 +423,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
             ImGui::PushFont(patFont);
             ImGui::AlignTextToFramePadding();
             ImGui::SetNextItemWidth(ImGui::CalcTextSize("00000").x);
-            ImGui::Selectable(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==1 && i>=sampleMapMin && i<=sampleMapMax));
+            sampleMapCell(sName.c_str(),(sampleMapWaitingInput && sampleMapColumn==1 && i>=sampleMapMin && i<=sampleMapMax));
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
               sampleMapFocused=true;
               sampleMapColumn=1;
@@ -485,6 +488,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
           ImGui::PopID();
         }
         ImGui::PopStyleColor(2);
+        drawSampleMapTitles(mapTitlePos,ins->type==DIV_INS_NES);
         ImGui::EndTable();
       }
     } else {
