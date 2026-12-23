@@ -86,7 +86,7 @@ void FurnaceGUI::insEditSU(DivInstrument* ins) {
         ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthFixed);
         int curFrame=0;
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text(_("Tick"));
         ImGui::TableNextColumn();

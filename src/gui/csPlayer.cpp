@@ -251,7 +251,7 @@ void FurnaceGUI::drawCSPlayer() {
         if (ImGui::BeginTabItem(_("Status"))) {
           if (ImGui::BeginTable("CSStat",13,ImGuiTableFlags_SizingFixedFit|ImGuiTableFlags_ScrollX|ImGuiTableFlags_Borders)) {
             ImGui::TableSetupScrollFreeze(1,1);
-            ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+            beginTitleRow();
             ImGui::TableNextColumn();
             ImGui::Text(_("channel"));
             ImGui::TableNextColumn();
@@ -322,7 +322,7 @@ void FurnaceGUI::drawCSPlayer() {
               snprintf(tempID,31,"c%d",i);
               ImGui::TableSetupColumn(tempID,ImGuiTableColumnFlags_WidthFixed,200.0*dpiScale);
             }
-            ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+            beginTitleRow();
             for (int i=0; i<chans; i++) {
               DivCSChannelState* state=cs->getChanState(i);
               ImGui::TableNextColumn();
@@ -393,7 +393,7 @@ void FurnaceGUI::drawCSPlayer() {
               ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,oneChar.x*9.0f);
               ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed,oneChar.x*3.0f*6.0f);
               ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
-              ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+              beginTitleRow();
               ImGui::TableNextColumn();
               ImGui::Text("pc");
               ImGui::TableNextColumn();
@@ -488,7 +488,7 @@ void FurnaceGUI::drawCSPlayer() {
             ImGui::TableSetupColumn("char",ImGuiTableColumnFlags_WidthFixed,charViewSize);
 
             // header
-            ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+            beginTitleRow();
             ImGui::TableNextColumn();
             for (int i=0; i<16; i++) {
               ImGui::TableNextColumn();
@@ -649,7 +649,7 @@ void FurnaceGUI::drawCSPlayer() {
               snprintf(tempID,31,"c%d",i);
               ImGui::TableSetupColumn(tempID,ImGuiTableColumnFlags_WidthFixed,oneChar.x*10.0f);
             }
-            ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+            beginTitleRow();
             for (int i=0; i<chans; i++) {
               DivCSChannelState* state=cs->getChanState(i);
               ImGui::TableNextColumn();

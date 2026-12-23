@@ -187,7 +187,7 @@ void FurnaceGUI::drawNewSong() {
       ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,0.0f);
 
       if (newSongQuery.empty()) {
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text(_("Categories"));
         ImGui::TableNextColumn();

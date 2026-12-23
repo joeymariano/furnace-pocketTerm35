@@ -669,7 +669,7 @@ void FurnaceGUI::drawSampleEdit() {
       drawSampleInfoTabs(selColumns>1);
       if (ImGui::BeginTable("SampleProps",propColumns,ImGuiTableFlags_SizingStretchSame|ImGuiTableFlags_BordersV|ImGuiTableFlags_BordersOuterH|sampleInfoTableFlags())) {
         showOnlySampleInfoTab(propColumns);
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow(true);
         ImGui::TableNextColumn();
         if (ImGui::Button(sampleInfo?(ICON_FA_CHEVRON_UP "##SECollapse"):(ICON_FA_CHEVRON_DOWN "##SECollapse"))) {
           sampleInfo=!sampleInfo;

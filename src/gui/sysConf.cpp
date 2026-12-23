@@ -1777,7 +1777,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
 
       ImGui::Text(_("Sample rate table:"));
       if (ImGui::BeginTable("6258Rate",3)) {
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text(_("divider \\ clock"));
         ImGui::TableNextColumn();
@@ -2632,7 +2632,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
 
       ImGui::Text(_("Output rate table:"));
       if (ImGui::BeginTable("segaPCMRate",2)) {
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text(_("model"));
         ImGui::TableNextColumn();

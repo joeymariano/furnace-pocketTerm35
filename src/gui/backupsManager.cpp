@@ -309,13 +309,16 @@ void FurnaceGUI::drawBackupsManager() {
       purgeBackups(0,0,0);
     }
 
+    const ImVec2 titlePos=reserveTitleBar(); // PocketTerm: heading above the table
     if (ImGui::BeginTable("BackupList",3,ImGuiTableFlags_ScrollY|ImGuiTableFlags_Borders)) {
-      ImGui::TableSetupScrollFreeze(0, 1);
+      if (!settings.pocketTermMode) ImGui::TableSetupScrollFreeze(0, 1);
       ImGui::TableSetupColumn(_("Name"),ImGuiTableColumnFlags_WidthStretch,0.6f);
       ImGui::TableSetupColumn(_("Size"),ImGuiTableColumnFlags_WidthStretch,0.15f);
       ImGui::TableSetupColumn(_("Latest"),ImGuiTableColumnFlags_WidthStretch,0.25f);
 
-      ImGui::TableHeadersRow();
+      if (!settings.pocketTermMode) { // PocketTerm: drawTitleBar()
+        ImGui::TableHeadersRow();
+      }
 
       for (FurnaceGUIBackupEntry& i: backupEntries) {
         ImGui::TableNextRow();
@@ -339,6 +342,7 @@ void FurnaceGUI::drawBackupsManager() {
         ImGui::Text("%d-%02d-%02d",i.lastEntryTime.tm_year+1900,i.lastEntryTime.tm_mon+1,i.lastEntryTime.tm_mday);
       }
 
+      drawTitleBar(titlePos,{_("Name"),_("Size"),_("Latest")});
       ImGui::EndTable();
     }
     backupEntryLock.unlock();

@@ -603,12 +603,12 @@ void FurnaceGUI::drawWaveEdit() {
                 waveGenFM=true;
 
                 if (ImGui::BeginTable("WGFMProps",4)) {
-                  ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,ImGui::CalcTextSize("Op").x);
+                  ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,titleColumnWidth(ImGui::CalcTextSize("Op").x,_("Op")));
                   ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,0.5);
                   ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch,0.25);
                   ImGui::TableSetupColumn("c3", ImGuiTableColumnFlags_WidthStretch, 0.25);
 
-                  ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+                  beginTitleRow();
                   ImGui::TableNextColumn();
                   ImGui::Text(_("Op"));
                   ImGui::TableNextColumn();
@@ -654,10 +654,10 @@ void FurnaceGUI::drawWaveEdit() {
                 }
 
                 if (ImGui::BeginTable("WGFMWAVE",2)) {
-                  ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,ImGui::CalcTextSize(_("Op")).x);
+                  ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,titleColumnWidth(ImGui::CalcTextSize(_("Op")).x,_("Op")));
                   ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,1);
 
-                  ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+                  beginTitleRow();
                   ImGui::TableNextColumn();
                   ImGui::Text(_("Op"));
                   ImGui::TableNextColumn();

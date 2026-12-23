@@ -49,7 +49,7 @@ void FurnaceGUI::insEditN163(DivInstrument* ins) {
         ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthStretch,0.5f);
         ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch,0.5f);
 
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text(_("Ch"));
         ImGui::TableNextColumn();

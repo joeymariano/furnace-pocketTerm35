@@ -51,6 +51,7 @@ void FurnaceGUI::drawLog() {
     ImGui::SameLine();
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
     ImGui::Combo("##LogLevel",&logLevel,LocalizedComboGetter,logLevels,5);
+    const ImVec2 titlePos=reserveTitleBar(); // PocketTerm: heading above the table
     if (ImGui::BeginTable("LogView",3,ImGuiTableFlags_ScrollY|ImGuiTableFlags_BordersInnerV)) {
       ImGui::PushFont(patFont);
 
@@ -61,15 +62,17 @@ void FurnaceGUI::drawLog() {
       ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,levelChars);
       ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthStretch);
 
-      ImGui::TableSetupScrollFreeze(0,1);
+      if (!settings.pocketTermMode) { // PocketTerm: drawTitleBar()
+        ImGui::TableSetupScrollFreeze(0,1);
 
-      ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
-      ImGui::TableNextColumn();
-      ImGui::TextUnformatted(_("time"));
-      ImGui::TableNextColumn();
-      ImGui::TextUnformatted(_("level"));
-      ImGui::TableNextColumn();
-      ImGui::TextUnformatted(_("message"));
+        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted(_("time"));
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted(_("level"));
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted(_("message"));
+      }
 
       int pos=logPosition;
       for (int i=0; i<TA_LOG_SIZE; i++) {
@@ -89,6 +92,7 @@ void FurnaceGUI::drawLog() {
       if (followLog) {
         ImGui::SetScrollY(ImGui::GetScrollMaxY());
       }
+      drawTitleBar(titlePos,{_("time"),_("level"),_("message")});
       ImGui::EndTable();
     }
   }

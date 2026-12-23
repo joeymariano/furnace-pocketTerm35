@@ -678,7 +678,7 @@ static const float sampleMapShareOfScreen=0.7f; // of canvasH
 
 float FurnaceGUI::sampleMapHeight() {
   if (!settings.pocketTermMode) return 0.0f;
-  return sampleMapShareOfScreen*canvasH-sampleMapTitleHeight();
+  return sampleMapShareOfScreen*canvasH-titleBarHeight();
 }
 
 // Stock draws a grid. PocketTerm has no lines; padding at the sides keeps
@@ -686,41 +686,6 @@ float FurnaceGUI::sampleMapHeight() {
 ImGuiTableFlags FurnaceGUI::sampleMapTableFlags() {
   const ImGuiTableFlags flags=ImGuiTableFlags_ScrollY|ImGuiTableFlags_SizingStretchSame;
   return flags|(settings.pocketTermMode?ImGuiTableFlags_PadOuterX:ImGuiTableFlags_Borders);
-}
-
-// The column titles. In stock they're the table's first row, so the scroll
-// bar runs up beside them. In PocketTerm mode they are a bar of their own
-// above the table, and the scroll bar starts below it.
-float FurnaceGUI::sampleMapTitleHeight() {
-  return ImGui::GetTextLineHeight()+2.0f*ImGui::GetStyle().CellPadding.y;
-}
-
-// Leaves room for the title bar above the table and returns where it goes.
-ImVec2 FurnaceGUI::reserveSampleMapTitles() {
-  const ImVec2 pos=ImGui::GetCursorScreenPos();
-  if (settings.pocketTermMode) {
-    ImGui::SetCursorScreenPos(ImVec2(pos.x,pos.y+sampleMapTitleHeight()));
-  }
-  return pos;
-}
-
-// Call just before EndTable(): only then are the column positions known.
-void FurnaceGUI::drawSampleMapTitles(const ImVec2& pos, bool isDPCM) {
-  if (!settings.pocketTermMode) return;
-
-  const char* const noteTitles[]={"","#",_("note"),_("sample name")};
-  const char* const dpcmTitles[]={"","#",_("pitch"),_("delta"),_("sample name")};
-  const char* const* titles=isDPCM?dpcmTitles:noteTitles;
-
-  // the table scrolls in a window of its own; the titles are outside it
-  const ImGuiTable* table=ImGui::GetCurrentTable();
-  ImDrawList* dl=table->OuterWindow->DrawList;
-  const ImVec2 barEnd(table->OuterRect.Max.x,pos.y+sampleMapTitleHeight());
-  dl->AddRectFilled(pos,barEnd,ImGui::GetColorU32(ImGuiCol_TableHeaderBg));
-  for (int i=0; i<table->ColumnsCount; i++) {
-    const ImVec2 textPos(table->Columns[i].WorkMinX,pos.y+ImGui::GetStyle().CellPadding.y);
-    dl->AddText(textPos,ImGui::GetColorU32(ImGuiCol_Text),titles[i]);
-  }
 }
 
 // One tappable number or note in the sample map. Stock cells are only as
@@ -734,6 +699,105 @@ bool FurnaceGUI::sampleMapCell(const char* label, bool selected) {
   const float labelWidth=ImGui::CalcTextSize(label,NULL,true).x;
   const ImVec2 cellSize(MAX(labelWidth,fingerSize()),fingerSize());
   return ImGui::Selectable(label,selected,ImGuiSelectableFlags_SpanAvailWidth,cellSize);
+}
+
+// --- table headings ----------------------------------------------------------
+//
+// The bar with the column titles on top of a table ("Pat", "Osc", "Name").
+// Stock's is square and tight around the text. In PocketTerm mode it has
+// padding and the same rounded corners as the buttons. Two kinds:
+// - tables that scroll with their screen: beginTitleRow()
+// - tables with a scroll bar of their own: reserveTitleBar() and
+//   drawTitleBar(), so the scroll bar starts below the heading
+
+static const float titlePadding=8.0f;
+
+// Height of the bar in the current font.
+float FurnaceGUI::titleBarHeight() {
+  return ImGui::GetTextLineHeight()+2.0f*titlePadding*dpiScale;
+}
+
+// A fixed column with a title wider than its contents: room for the title.
+float FurnaceGUI::titleColumnWidth(float stockWidth, const char* title) {
+  if (!settings.pocketTermMode) return stockWidth;
+  return MAX(stockWidth,ImGui::CalcTextSize(title).x+2.0f*titlePadding*dpiScale);
+}
+
+// Square lines around the table or through its heading don't go with the
+// rounded bar. The lighter lines between the rows and columns stay.
+static void hideStrongTableLines(ImGuiTable* table) {
+  table->BorderColorStrong=0;
+}
+
+// Use instead of ImGui::TableNextRow(ImGuiTableRowFlags_Headers), then add
+// the titles as usual. hasControls: the row also holds buttons or
+// checkboxes, so it's as tall as those.
+void FurnaceGUI::beginTitleRow(bool hasControls) {
+  ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+  if (!settings.pocketTermMode) return;
+
+  ImGuiTable* table=ImGui::GetCurrentTable();
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float barHeight=hasControls?ImGui::GetFrameHeight():titleBarHeight();
+
+  // our own bar instead of the row's square background
+  table->RowBgColor[0]=0;
+  hideStrongTableLines(table);
+
+  // padding around every title; beside controls, titles line up with them
+  table->RowCellPaddingY=hasControls?0.0f:titlePadding*dpiScale;
+  table->RowTextBaseline=hasControls?style.FramePadding.y:0.0f;
+  table->RowIndentOffsetX+=titlePadding*dpiScale;
+  for (int i=0; i<table->ColumnsCount; i++) {
+    table->Columns[i].Flags|=ImGuiTableColumnFlags_IndentEnable;
+  }
+  // the next row adds the same cell padding, so the gap below the bar
+  // matches the gap between the other rows
+  table->RowPosY2=table->RowPosY1+barHeight+style.CellPadding.y;
+
+  // draw the bar behind all columns. ImGui only allows that from inside a
+  // cell: enter the first one, then leave it for the caller to fill
+  ImGui::TableSetColumnIndex(0);
+  const ImVec2 barMin(table->WorkRect.Min.x,table->RowPosY1);
+  const ImVec2 barMax(table->WorkRect.Max.x,table->RowPosY1+barHeight);
+  ImGui::TablePushBackgroundChannel();
+  table->InnerWindow->DrawList->AddRectFilled(barMin,barMax,ImGui::GetColorU32(ImGuiCol_TableHeaderBg),style.FrameRounding);
+  ImGui::TablePopBackgroundChannel();
+  ImGui::TableEndCell(table);
+  table->CurrentColumn=-1;
+}
+
+// Leaves room for the bar above the table and returns where it goes. Call
+// right before BeginTable(), and skip the stock heading in PocketTerm mode.
+ImVec2 FurnaceGUI::reserveTitleBar() {
+  const ImVec2 pos=ImGui::GetCursorScreenPos();
+  if (settings.pocketTermMode) {
+    const float gap=ImGui::GetStyle().CellPadding.y;
+    ImGui::SetCursorScreenPos(ImVec2(pos.x,pos.y+titleBarHeight()+gap));
+  }
+  return pos;
+}
+
+// Draws the bar, with one title per column. Call just before EndTable():
+// only then are the column positions known.
+void FurnaceGUI::drawTitleBar(const ImVec2& pos, std::initializer_list<const char*> titles) {
+  if (!settings.pocketTermMode) return;
+
+  // the table scrolls in a window of its own; the bar is outside it
+  ImGuiTable* table=ImGui::GetCurrentTable();
+  hideStrongTableLines(table);
+  ImDrawList* dl=table->OuterWindow->DrawList;
+  const ImVec2 barEnd(table->OuterRect.Max.x,pos.y+titleBarHeight());
+  dl->AddRectFilled(pos,barEnd,ImGui::GetColorU32(ImGuiCol_TableHeaderBg),ImGui::GetStyle().FrameRounding);
+
+  const float padding=titlePadding*dpiScale;
+  int column=0;
+  for (const char* title: titles) {
+    if (column>=table->ColumnsCount) break;
+    const ImVec2 textPos(table->Columns[column].WorkMinX+padding,pos.y+padding);
+    dl->AddText(textPos,ImGui::GetColorU32(ImGuiCol_Text),title);
+    column++;
+  }
 }
 
 // --- slider labels ---------------------------------------------------------

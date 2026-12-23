@@ -203,7 +203,7 @@ void FurnaceGUI::drawDebug() {
           }
           ImGui::TableSetupScrollFreeze(1,1);
 
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           for (int i=0; i<e->getTotalChannelCount(); i++) {
             ImGui::TableNextColumn();
@@ -345,7 +345,7 @@ void FurnaceGUI::drawDebug() {
         }
         ImGui::TableSetupScrollFreeze(1,1);
 
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         for (int i=0; i<e->getTotalChannelCount(); i++) {
           ImGui::TableNextColumn();
@@ -909,7 +909,7 @@ void FurnaceGUI::drawDebug() {
           ImGui::Text("max: %x",pt->maxFreq);
 
           if (ImGui::BeginTable("PTable",3)) {
-            ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+            beginTitleRow();
             ImGui::TableNextColumn();
             ImGui::Text("note");
             ImGui::TableNextColumn();
@@ -958,7 +958,7 @@ void FurnaceGUI::drawDebug() {
       }
 
       if (ImGui::BeginTable("PitchTable",7)) {
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text("Note");
         ImGui::TableNextColumn();
@@ -1058,7 +1058,7 @@ void FurnaceGUI::drawDebug() {
     }
     if (ImGui::TreeNode("Visualizer Debug")) {
       if (ImGui::BeginTable("visX",3,ImGuiTableFlags_Borders)) {
-        ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+        beginTitleRow();
         ImGui::TableNextColumn();
         ImGui::Text("channel");
         ImGui::TableNextColumn();

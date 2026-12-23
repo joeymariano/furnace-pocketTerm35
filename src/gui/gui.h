@@ -3458,10 +3458,12 @@ class FurnaceGUI {
   ImGuiChildFlags waveGenChildFlags();
   float sampleMapHeight();
   ImGuiTableFlags sampleMapTableFlags();
-  float sampleMapTitleHeight();
-  ImVec2 reserveSampleMapTitles();
-  void drawSampleMapTitles(const ImVec2& pos, bool isDPCM);
   bool sampleMapCell(const char* label, bool selected);
+  void beginTitleRow(bool hasControls=false);
+  float titleBarHeight();
+  float titleColumnWidth(float stockWidth, const char* title);
+  ImVec2 reserveTitleBar();
+  void drawTitleBar(const ImVec2& pos, std::initializer_list<const char*> titles);
   const char* fitSliderLabel(const char* label, String& hiddenLabel);
   float fingerSize();
   void applyFingerSizeStyle();

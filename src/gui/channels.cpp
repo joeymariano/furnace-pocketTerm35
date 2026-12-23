@@ -39,21 +39,24 @@ void FurnaceGUI::drawChannels() {
   }
   if (ImGui::Begin("Channels",&channelsOpen,globalWinFlags,_("Channels"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
-    if (ImGui::BeginTable("ChannelList",6)) {
+    // PocketTerm has no swap arrows (dragging one can't work: a touch drag
+    // scrolls), so it has no column for them either
+    const bool hasSwapColumn=!settings.pocketTermMode;
+    if (ImGui::BeginTable("ChannelList",hasSwapColumn?6:5)) {
       ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed,0.0);
       ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed,0.0);
-      ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthFixed,0.0);
+      if (hasSwapColumn) ImGui::TableSetupColumn("c2",ImGuiTableColumnFlags_WidthFixed,0.0);
       ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthStretch,0.0);
       // short name ("F1", "S3"): in PocketTerm mode sized to the bigger text
       const float shortNameWidth=settings.pocketTermMode?3.0f*ImGui::GetFontSize():48.0f*dpiScale;
       ImGui::TableSetupColumn("c4",ImGuiTableColumnFlags_WidthFixed,shortNameWidth);
       ImGui::TableSetupColumn("c5",ImGuiTableColumnFlags_WidthFixed,0.0f);
-      ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+      beginTitleRow(); // PocketTerm: padded, with rounded corners
       ImGui::TableNextColumn();
       ImGui::Text(_("Pat"));
       ImGui::TableNextColumn();
       ImGui::Text(_("Osc"));
-      ImGui::TableNextColumn();
+      if (hasSwapColumn) ImGui::TableNextColumn();
       ImGui::TableNextColumn();
       ImGui::Text(_("Name"));
       ImGui::TableNextColumn();
@@ -76,10 +79,8 @@ void FurnaceGUI::drawChannels() {
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("Show in per-channel oscilloscope"));
         }
-        ImGui::TableNextColumn();
-        // PocketTerm: no swap arrow (dragging it can't work: a touch drag
-        // scrolls), so this cell stays empty
-        if (!settings.pocketTermMode) {
+        if (hasSwapColumn) {
+          ImGui::TableNextColumn();
           if (ImGui::Button(ICON_FA_ARROWS)) {
           }
           if (ImGui::BeginDragDropSource()) {

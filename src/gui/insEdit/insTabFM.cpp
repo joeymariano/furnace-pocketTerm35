@@ -1232,7 +1232,7 @@ void FurnaceGUI::drawFMPreview(const ImVec2& size) {
   }
 
 void FurnaceGUI::insTabFMModernHeader(DivInstrument* ins) {
-  ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+  beginTitleRow();
   ImGui::TableNextColumn();
   if (ins->type==DIV_INS_ESFM) {
     ImGui::TableNextColumn();
@@ -1604,7 +1604,7 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
           if (ImGui::BeginCombo("##LLPreset",_(opllInsNames[presentWhich][ins->fm.opllPreset]))) {
             if (isPresentCount>1) {
               if (ImGui::BeginTable("LLPresetList",isPresentCount)) {
-                ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+                beginTitleRow();
                 for (int i=0; i<4; i++) {
                   if (!isPresent[i]) continue;
                   ImGui::TableNextColumn();
@@ -1674,7 +1674,7 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
         int block=0;
         int fNum=0;
         if (ImGui::BeginTable("fixedDrumSettings",3)) {
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           ImGui::Text(_("Drum"));
           ImGui::TableNextColumn();

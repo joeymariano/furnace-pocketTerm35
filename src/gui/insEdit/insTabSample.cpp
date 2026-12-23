@@ -209,7 +209,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
       if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) sampleMapFocused=false;
       if (curWindowLast!=GUI_WINDOW_INS_EDIT) sampleMapFocused=false;
       if (!sampleMapFocused) sampleMapDigit=0;
-      const ImVec2 mapTitlePos=reserveSampleMapTitles(); // PocketTerm: titles above the table
+      const ImVec2 mapTitlePos=reserveTitleBar(); // PocketTerm: heading above the table
       if (ImGui::BeginTable("NoteMap",(ins->type==DIV_INS_NES)?5:4,sampleMapTableFlags(),ImVec2(0.0f,sampleMapHeight()))) {
         ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("c1",ImGuiTableColumnFlags_WidthFixed);
@@ -217,7 +217,7 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
         if (ins->type==DIV_INS_NES) ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthFixed);
         ImGui::TableSetupColumn("c4",ImGuiTableColumnFlags_WidthStretch);
 
-        if (!settings.pocketTermMode) { // PocketTerm: drawSampleMapTitles()
+        if (!settings.pocketTermMode) { // PocketTerm: drawTitleBar()
           ImGui::TableSetupScrollFreeze(0,1);
 
           ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
@@ -488,7 +488,11 @@ void FurnaceGUI::insTabSample(DivInstrument* ins) {
           ImGui::PopID();
         }
         ImGui::PopStyleColor(2);
-        drawSampleMapTitles(mapTitlePos,ins->type==DIV_INS_NES);
+        if (ins->type==DIV_INS_NES) {
+          drawTitleBar(mapTitlePos,{"","#",_("pitch"),_("delta"),_("sample name")});
+        } else {
+          drawTitleBar(mapTitlePos,{"","#",_("note"),_("sample name")});
+        }
         ImGui::EndTable();
       }
     } else {

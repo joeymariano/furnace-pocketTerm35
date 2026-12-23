@@ -1302,7 +1302,7 @@ void FurnaceGUI::initSettings() {
           ImGui::TableSetupColumn("c5",ImGuiTableColumnFlags_WidthFixed);
           ImGui::TableSetupColumn("c6",ImGuiTableColumnFlags_WidthFixed);
 
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           ImGui::Text(_("Type"));
           ImGui::TableNextColumn();
@@ -1547,7 +1547,7 @@ void FurnaceGUI::initSettings() {
           ImGui::TableSetupColumn("##System",ImGuiTableColumnFlags_WidthFixed);
           ImGui::TableSetupColumn("##PlaybackCores",ImGuiTableColumnFlags_WidthStretch);
           ImGui::TableSetupColumn("##RenderCores",ImGuiTableColumnFlags_WidthStretch);
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           ImGui::Text(_("System"));
           ImGui::TableNextColumn();
@@ -1591,7 +1591,7 @@ void FurnaceGUI::initSettings() {
           ImGui::TableSetupColumn("##System",ImGuiTableColumnFlags_WidthFixed);
           ImGui::TableSetupColumn("##PlaybackCores",ImGuiTableColumnFlags_WidthStretch);
           ImGui::TableSetupColumn("##RenderCores",ImGuiTableColumnFlags_WidthStretch);
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           ImGui::Text(_("System"));
           ImGui::TableNextColumn();
@@ -3011,7 +3011,7 @@ void FurnaceGUI::initSettings() {
           ImGui::TableSetupColumn("c3",ImGuiTableColumnFlags_WidthStretch);
           static char id[4096];
 
-          ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+          beginTitleRow();
           ImGui::TableNextColumn();
           ImGui::Text(_("Key"));
           ImGui::TableNextColumn();
