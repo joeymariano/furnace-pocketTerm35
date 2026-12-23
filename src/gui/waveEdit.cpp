@@ -361,9 +361,13 @@ void FurnaceGUI::drawWaveEdit() {
         ImGui::TableNextRow();
 
         ImGui::TableNextColumn();
-        // (0,0) sizes a button to its label: stock behavior
-        const ImVec2 headerCell=settings.pocketTermMode?ImVec2(rowItemWidth(4),0.0f):ImVec2(0.0f,0.0f);
-        ImGui::SetNextItemWidth(settings.pocketTermMode?headerCell.x:80.0f*dpiScale);
+        // PocketTerm: the wave number gets half the row (room for its digits
+        // beside the finger-sized -/+), the three file buttons share the
+        // other half. (0,0) sizes a button to its label: stock behavior.
+        const float halfRow=rowItemWidth(2);
+        const float buttonWidth=(halfRow-2.0f*ImGui::GetStyle().ItemSpacing.x)/3.0f;
+        const ImVec2 headerCell=settings.pocketTermMode?ImVec2(buttonWidth,0.0f):ImVec2(0.0f,0.0f);
+        ImGui::SetNextItemWidth(settings.pocketTermMode?halfRow:80.0f*dpiScale);
         if (ImGui::InputInt("##CurWave",&curWave,1,10)) {
           if (curWave<0) curWave=0;
           if (curWave>=(int)e->song.wave.size()) curWave=e->song.wave.size()-1;

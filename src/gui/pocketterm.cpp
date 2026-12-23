@@ -579,14 +579,16 @@ float FurnaceGUI::waveSizeInputWidth(bool isLastInput) {
 }
 
 // Height of the waveform. Stock: whatever is left in the window. In
-// PocketTerm mode with the generator open, the waveform gets a share of
-// the screen so the generator below it is in view too; the window scrolls
-// to reach the rest.
+// PocketTerm mode the wave list and finger-sized header above it leave
+// almost nothing, so the waveform gets a fixed share of the screen: big
+// enough to draw on with a finger, and the window scrolls to reach it.
+// With the generator open it's shorter, so the generator below is in view.
+static const float waveViewShare=0.7f; // of canvasH
 static const float waveViewShareWithGenerator=0.4f; // of canvasH
 
 float FurnaceGUI::waveViewHeight(float leftoverHeight) {
-  if (!settings.pocketTermMode || !waveGenVisible) return leftoverHeight;
-  return MIN(leftoverHeight,waveViewShareWithGenerator*canvasH);
+  if (!settings.pocketTermMode) return leftoverHeight;
+  return (waveGenVisible?waveViewShareWithGenerator:waveViewShare)*canvasH;
 }
 
 // The generator panel normally scrolls inside a box as tall as the

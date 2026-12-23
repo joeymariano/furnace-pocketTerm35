@@ -148,7 +148,8 @@ void FurnaceGUI::drawInsEdit() {
 
         // instrument selector (index)
         String insIndex=fmt::sprintf("%.2X",curIns);
-        ImGui::SetNextItemWidth(72.0f*dpiScale);
+        // PocketTerm: room for the number beside the finger-sized arrow
+        ImGui::SetNextItemWidth(settings.pocketTermMode?2.5f*fingerSize():72.0f*dpiScale);
         if (ImGui::BeginCombo("##InsSelect",insIndex.c_str())) {
           String name;
           for (size_t i=0; i<e->song.ins.size(); i++) {
