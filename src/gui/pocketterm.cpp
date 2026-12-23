@@ -23,7 +23,7 @@
 
 #include "gui.h"
 #include "guiConst.h" // guiColors: stock default colors
-#include "IconsFontAwesome4.h" // tab arrows, channel swap button
+#include "IconsFontAwesome4.h" // tab arrows
 
 // Width of the strip of play controls on the left (landscape).
 // Matches the "Mobile Controls" window size in editControls.cpp.
@@ -1342,4 +1342,82 @@ void FurnaceGUI::sectionBreak() {
     return;
   }
   sectionGap();
+}
+
+// --- tool windows (Other screen) --------------------------------------------------
+//
+// The Other screen's buttons open Furnace's tool windows (oscilloscope,
+// statistics, grooves...). Stock mobile UI shows them as small floating
+// windows with a tiny close button in the title bar. In PocketTerm mode
+// each one fills the screen beside the play strip, at the big font, under
+// a finger-sized Close bar. One at a time: opening a tool closes the last.
+
+void FurnaceGUI::drawPocketTermToolWindows() {
+  struct ToolWindow {
+    bool* open;
+    void (FurnaceGUI::*draw)();
+    const char* title;
+  };
+  const ToolWindow tools[]={
+    {&debugOpen,          &FurnaceGUI::drawDebug,          _("Debug")},
+    {&csPlayerOpen,       &FurnaceGUI::drawCSPlayer,       _("Command Stream Player")},
+    {&logOpen,            &FurnaceGUI::drawLog,            _("Log Viewer")},
+    {&compatFlagsOpen,    &FurnaceGUI::drawCompatFlags,    _("Compatibility Flags")},
+    {&statsOpen,          &FurnaceGUI::drawStats,          _("Statistics")},
+    {&oscOpen,            &FurnaceGUI::drawOsc,            _("Oscilloscope")},
+    {&chanOscOpen,        &FurnaceGUI::drawChanOsc,        _("Oscilloscope (per-channel)")},
+    {&xyOscOpen,          &FurnaceGUI::drawXYOsc,          _("Oscilloscope (X-Y)")},
+    {&volMeterOpen,       &FurnaceGUI::drawVolMeter,       _("Volume Meter")},
+    {&groovesOpen,        &FurnaceGUI::drawGrooves,        _("Grooves")},
+    {&regViewOpen,        &FurnaceGUI::drawRegView,        _("Register View")},
+    {&memoryOpen,         &FurnaceGUI::drawMemory,         _("Memory Composition")},
+    {&effectListOpen,     &FurnaceGUI::drawEffectList,     _("Effect List")},
+    {&userPresetsOpen,    &FurnaceGUI::drawUserPresets,    _("User Systems")},
+    {&refPlayerOpen,      &FurnaceGUI::drawRefPlayer,      _("Music Player")},
+    {&patManagerOpen,     &FurnaceGUI::drawPatManager,     _("Pattern Manager")},
+    {&tunerOpen,          &FurnaceGUI::drawTuner,          _("Tuner")},
+    {&spectrumOpen,       &FurnaceGUI::drawSpectrum,       _("Spectrum")},
+    {&backupsManagerOpen, &FurnaceGUI::drawBackupsManager, _("Backup Management")},
+  };
+
+  // one at a time: a tool opened since the last frame closes the one shown
+  static bool* shownTool=NULL;
+  if (shownTool!=NULL && !*shownTool) shownTool=NULL;
+  const char* shownTitle="";
+  for (const ToolWindow& tool: tools) {
+    if (*tool.open && tool.open!=shownTool) {
+      if (shownTool!=NULL) *shownTool=false;
+      shownTool=tool.open;
+    }
+    if (tool.open==shownTool) shownTitle=tool.title;
+  }
+
+  const ImRect area=sceneArea();
+  const float closeBarHeight=fingerSize()+2.0f*ImGui::GetStyle().WindowPadding.y;
+  ImGui::PushFont(NULL,pocketTermFontSize());
+
+  // the tool's own title bar is replaced by the Close bar
+  globalWinFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoDocking|ImGuiWindowFlags_NoSavedSettings;
+  for (const ToolWindow& tool: tools) {
+    if (tool.open==shownTool) {
+      ImGui::SetNextWindowPos(ImVec2(area.Min.x,area.Min.y+closeBarHeight));
+      ImGui::SetNextWindowSize(ImVec2(area.GetWidth(),area.GetHeight()-closeBarHeight));
+    }
+    // drawn even when closed: a keyboard shortcut may open it from inside
+    (this->*tool.draw)();
+  }
+  globalWinFlags=0;
+
+  if (shownTool!=NULL) {
+    ImGui::SetNextWindowPos(area.Min);
+    ImGui::SetNextWindowSize(ImVec2(area.GetWidth(),closeBarHeight));
+    if (ImGui::Begin("##PocketTermToolClose",NULL,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoDocking|ImGuiWindowFlags_NoSavedSettings)) {
+      String closeLabel=fmt::sprintf(ICON_FA_TIMES "  %s",shownTitle);
+      if (ImGui::Button(closeLabel.c_str(),ImVec2(-FLT_MIN,fingerSize()))) {
+        *shownTool=false;
+      }
+    }
+    ImGui::End();
+  }
+  ImGui::PopFont();
 }

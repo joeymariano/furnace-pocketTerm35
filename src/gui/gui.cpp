@@ -5908,6 +5908,12 @@ bool FurnaceGUI::loop() {
 
       globalWinFlags=0;
       MEASURE(settings,drawSettings());
+      // PocketTerm: the tool windows fill the screen, one at a time
+      if (settings.pocketTermMode) {
+        MEASURE(readOsc,readOsc());
+        drawPocketTermToolWindows();
+        MEASURE(multiInsSetup,drawMultiInsSetup());
+      } else {
       MEASURE(debug,drawDebug());
       MEASURE(csPlayer,drawCSPlayer());
       MEASURE(log,drawLog());
@@ -5929,6 +5935,7 @@ bool FurnaceGUI::loop() {
       MEASURE(tuner,drawTuner());
       MEASURE(spectrum,drawSpectrum());
       MEASURE(backupsManager,drawBackupsManager());
+      } // stock: floating windows (left unindented to keep the diff small)
     } else {
       globalWinFlags=0;
       ImGui::DockSpaceOverViewport(0,NULL,lockLayout?(ImGuiDockNodeFlags_NoWindowMenuButton|ImGuiDockNodeFlags_NoMove|ImGuiDockNodeFlags_NoResize|ImGuiDockNodeFlags_NoCloseButton|ImGuiDockNodeFlags_NoDocking|ImGuiDockNodeFlags_NoDockingSplit|ImGuiDockNodeFlags_NoDockingSplitOther):0);

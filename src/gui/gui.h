@@ -3451,6 +3451,7 @@ class FurnaceGUI {
   float macroLeftColumnWidth(float labelWidth);
   float mixerChipWidth(float stockWidth);
   void sectionGap();
+  void drawPocketTermToolWindows();
   void sectionBreak();
   float bitMacroHeight(const FurnaceGUIMacroDesc& macro);
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
