@@ -63,6 +63,16 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 - Also: `fmLayout=5` (alternate 1x4), `effectListOpen=0`, `oscOpen=0`, `volMeterOpen=0`
 
 **Next time, start here:**
+0. **Built on the device, committed and pushed 2026-12-22** (Joey: "looking pretty good and functional"):
+   - Wave screen: the waveform is 70% of the screen tall (40% with the generator open) so it can be drawn on with a finger; the wave number gets half the header row, the open/save/convert buttons share the other half. Instrument and sample pickers ("01 ▼") wide enough for their number (`itemPickerWidth`).
+   - Section gaps (`sectionGap`/`sectionBreak` in `pocketterm.cpp`): the space between the play strip and the screen (2× window padding) below each list, between FM operators (no table lines), and instead of divider lines (Song, Other, Sample, Chips, list toolbars).
+   - Other screen's tool windows (`drawPocketTermToolWindows`): each fills the screen beside the play strip at 26px under a finger-sized "✕ Close" bar, one at a time. Settings and CV keep their own layout.
+   - Sample map: 70% of the screen tall, finger-sized rows, no lines.
+   - Cut-off controls: Song > Speed (boxes stacked), Sample's Zoom, Mixer names, Patchbay, Chips arrow, Pattern Manager, Presets, Backups and more. Finger-sized `-`/`+` take about 132px of a number box, so stock widths leave no room for the number.
+   - Table headings (`beginTitleRow`; `reserveTitleBar`/`drawTitleBar` for tables with their own scroll bar): rounded, padded bar, no outline around the table; the scroll bar starts below it. Use these for any new table.
+   - Typing a slider value: Ctrl+click (stock ImGui) works on the device, Joey wants nothing changed there.
+   - Not seen on the device yet: headings in New Song, Find, wave generator FM, Command Stream Player, Debug, Settings and chip/instrument tables; a preset with chips in it.
+   - Known, not fixed: closing Presets with the Close bar doesn't save its edits (Save and Close does); Sample > Loop's checkbox can't be seen until ticked (same gray as the heading); the sample map opens at the lowest octave, where `c_5` (octave -5) is easily mistaken for `C-5`.
 1. **Built and on the device, pushed (2026-12-21):**
    - Committed earlier, still to check on the device: hidden "dev260" watermark; Wave screen (26px, header on rows, generator under the waveform). Reliable taps were tested by Joey (tabs work on the first tap); tooltips are hidden and a tap may wobble 12px before it scrolls.
    - FM editor: algorithm picture on its own row at the top (15% of the screen height), sliders below; a slider label that doesn't fit beside its slider goes above it (`fitSliderLabel`, used by every `CWSliderScalar`).
