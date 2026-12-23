@@ -11,6 +11,7 @@ Joey's fork of [Furnace](https://github.com/tildearrow/furnace), the chiptune tr
 
 - PocketTerm screen: **640 × 480**, 3.5" IPS over HDMI, 5-point capacitive touch
 - Input: **67-key QWERTY silicone keyboard** (no numpad, no mouse by default). Keyboard, brightness and volume go through an onboard RP2040
+- Gamepad buttons are ordinary keyboard keys (from Joey, 2026-12-23): A/B/X/Y = the letters, D-pad = arrow keys, Start = Pause, Select = Print Screen
 - Audio: built-in 8Ω 2W speaker plus 3.5mm out
 - Bluetooth audio (Joey's WF-C710N headphones) works in Furnace through `pipewire-alsa` (installed 2026-12-21): the Pi's SDL2 only has an ALSA driver (no PulseAudio/PipeWire), so Furnace stays on `sdlAudioDriver=alsa` and that package routes ALSA's default device through PipeWire, following the system output. Without it, Furnace bypasses PipeWire and never reaches Bluetooth
 - Power: USB-C charging, optional Li battery with UPS (charges while in use). Power button: short press turns it on, double-click turns it off
@@ -89,7 +90,8 @@ The aim is for the UI to feel **comfy**: use the whole screen, with big, easy-to
 
 ## Later (parked work)
 
-- **Start key → Play/Stop toggle** (still pending): the keyboard (`Raspberry Pi Pico Keyboard`, `/dev/input/event0`) supports `KEY_PAUSE` and `KEY_PLAYPAUSE`. Capture the real code with `stdbuf -oL evtest`, timed with Joey (she says "ready"), then bind it to Furnace's Play/Stop toggle (`GUI_ACTION_PLAY_TOGGLE`) in settings. That's a settings change, no code.
+- **Start key → Play/Stop toggle** (still pending, no code needed): Start sends Pause. To bind it and keep Enter: `set-config.sh keybind_GUI_ACTION_PLAY_TOGGLE=13,1073741896` (Enter, Pause). Check the device's current value first, and remind Joey to save the song.
+- **LSDJ-style note entry with the gamepad** (idea on hold, easy to medium): A places, A + D-pad changes, B + A cuts, Start plays, Select + Start switches it on and off. Design, controls and what to test first: `tools/pocketterm/lsdj-entry.md`.
 
 ## Long-term
 
