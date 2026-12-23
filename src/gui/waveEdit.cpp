@@ -303,7 +303,10 @@ void FurnaceGUI::drawWaveEdit() {
   if (ImGui::Begin("Wavetable Editor",&waveEditOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Wavetable Editor"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
     // PocketTerm: the list sits on top of this screen, not in the > menu
-    if (settings.pocketTermMode) drawWaveList(true);
+    if (settings.pocketTermMode) {
+      drawWaveList(true);
+      sectionGap();
+    }
     if (settings.pocketTermMode && (curWave<0 || curWave>=(int)e->song.wave.size())) {
       // PocketTerm: nothing selected shows nothing. The list on top of
       // this screen is where you pick one or create one.

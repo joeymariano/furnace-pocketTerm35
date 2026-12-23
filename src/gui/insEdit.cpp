@@ -56,7 +56,10 @@ void FurnaceGUI::drawInsEdit() {
   if (ImGui::Begin("Instrument Editor",&insEditOpen,globalWinFlags|(settings.allowEditDocking?0:ImGuiWindowFlags_NoDocking),_("Instrument Editor"))) {
     ImGui::PushFont(NULL,pocketTermFontSize());
     // PocketTerm: the list sits on top of this screen, not in the > menu
-    if (settings.pocketTermMode) drawInsList(true);
+    if (settings.pocketTermMode) {
+      drawInsList(true);
+      sectionGap();
+    }
     DivInstrument* ins=NULL;
     // check whether we can actually display the editor
     if (curIns==-2) {

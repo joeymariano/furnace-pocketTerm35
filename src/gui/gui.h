@@ -3450,6 +3450,8 @@ class FurnaceGUI {
   bool smallButton(const char* label);
   float macroLeftColumnWidth(float labelWidth);
   float mixerChipWidth(float stockWidth);
+  void sectionGap();
+  void sectionBreak();
   float bitMacroHeight(const FurnaceGUIMacroDesc& macro);
   void drawFMAlgorithmBox(DivInstrument* ins, float height);
   float fmAlgorithmBoxHeight();

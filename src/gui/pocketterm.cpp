@@ -1315,3 +1315,29 @@ float FurnaceGUI::mixerChipWidth(float stockWidth) {
   const float fingerWideBars=nameStripWidth+fingerSize(); // slider = size.x - nameStripWidth
   return MAX(fillWidth,fingerWideBars);
 }
+
+// --- space between sections ---------------------------------------------------
+//
+// Sections of a screen (e.g. the instrument list and the editor below it)
+// are set apart by the same space as the play strip and the screen content
+// beside it: the strip's window padding plus the screen's (about 16px).
+
+// Leaves that space. Nothing in stock Furnace.
+void FurnaceGUI::sectionGap() {
+  if (!settings.pocketTermMode) return;
+  const ImGuiStyle& style=ImGui::GetStyle();
+  const float navGap=2.0f*style.WindowPadding.x;
+  // ImGui already leaves ItemSpacing.y above and below any item
+  const float extra=MAX(0.0f,navGap-2.0f*style.ItemSpacing.y);
+  ImGui::Dummy(ImVec2(0.0f,extra));
+}
+
+// Use instead of ImGui::Separator() between sections: stock draws a line,
+// PocketTerm (no lines) leaves the section gap.
+void FurnaceGUI::sectionBreak() {
+  if (!settings.pocketTermMode) {
+    ImGui::Separator();
+    return;
+  }
+  sectionGap();
+}

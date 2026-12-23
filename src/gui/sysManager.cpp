@@ -163,7 +163,7 @@ void FurnaceGUI::drawSysManager() {
         ImGui::PopStyleVar();
 
         if (opened) {
-          ImGui::Separator();
+          sectionBreak(); // PocketTerm: a gap, not a line
           ImGui::Indent();
           if (drawSysConf(i,i,e->song.system[i],e->song.systemFlags[i],e->song.systemChans[i],true)) MARK_MODIFIED
           ImGui::Unindent();

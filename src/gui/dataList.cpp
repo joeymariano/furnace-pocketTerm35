@@ -699,7 +699,7 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (ImGui::IsItemHovered()) {
       ImGui::SetTooltip(_("Delete"));
     }
-    ImGui::Separator();
+    sectionBreak(); // PocketTerm: a gap, not a line
     int availableRows=ImGui::GetContentRegionAvail().y/ImGui::GetFrameHeight();
     if (availableRows<1) availableRows=1;
     int columns=settings.horizontalDataView?(int)(ceil((double)(e->song.ins.size()+1)/(double)availableRows)):1;
@@ -1062,7 +1062,7 @@ void FurnaceGUI::drawWaveList(bool asChild) {
       ImGui::EndPopup();
     }
 
-    ImGui::Separator();
+    sectionBreak(); // PocketTerm: a gap, not a line
     if (ImGui::BeginTable("WaveListScroll",1,dataListTableFlags())) {
       actualWaveList();
       ImGui::EndTable();
@@ -1346,7 +1346,7 @@ void FurnaceGUI::drawSampleList(bool asChild) {
       ImGui::EndPopup();
     }
 
-    ImGui::Separator();
+    sectionBreak(); // PocketTerm: a gap, not a line
     if (ImGui::BeginTable("SampleListScroll",1,dataListTableFlags())) {
       actualSampleList();
       ImGui::EndTable();

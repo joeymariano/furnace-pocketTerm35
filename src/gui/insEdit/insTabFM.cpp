@@ -2360,7 +2360,8 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
       char tempID[1024];
       ImVec2 oldPadding=ImGui::GetStyle().CellPadding;
       ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,ImVec2(8.0f*dpiScale,4.0f*dpiScale));
-      if (ImGui::BeginTable("AltFMOperators",columns,ImGuiTableFlags_SizingStretchSame|ImGuiTableFlags_BordersInner)) {
+      // PocketTerm: operators are set apart by a gap (sectionGap), not lines
+      if (ImGui::BeginTable("AltFMOperators",columns,ImGuiTableFlags_SizingStretchSame|(settings.pocketTermMode?0:ImGuiTableFlags_BordersInner))) {
         for (int i=0; i<opCount; i++) {
           DivInstrumentFM::Operator& op=fmOrigin.op[(opCount==4 && ins->type!=DIV_INS_OPL_DRUMS && ins->type!=DIV_INS_ESFM)?opOrder[i]:i];
           DivInstrumentESFM::Operator& opE=ins->esfm.op[i];
@@ -3674,6 +3675,10 @@ void FurnaceGUI::insTabFMPocketTermOperator(DivInstrument* ins, DivInstrumentFM:
   const int maxArDr=31;
   const int maxTl=127;
   char label[1024];
+
+  // set apart from the controls above (instrument settings, or the
+  // previous operator)
+  sectionGap();
 
   // Operator N: tap to turn the operator on or off
   snprintf(label,1024,_("Operator %d"),opIndex+1);

@@ -1123,7 +1123,7 @@ void FurnaceGUI::drawMobileSongContent() {
     doAction(GUI_ACTION_OPEN_BACKUP);
   }
 
-  ImGui::Separator();
+  sectionBreak(); // PocketTerm: a gap, not a line
 
   if (beginTabBar("MobileSong")) {
     if (ImGui::BeginTabItem(_("Song Info"))) {
@@ -1209,7 +1209,7 @@ void FurnaceGUI::drawMobileOtherContent() {
     csPlayerOpen=!csPlayerOpen;
   }
 
-  ImGui::Separator();
+  sectionBreak(); // PocketTerm: a gap, not a line
 
   ImGui::Button(_("Panic"),otherButton);
   toolbarSameLine(otherButton);
